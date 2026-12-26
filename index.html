@@ -1,21 +1,31 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brutal: a mesa</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&family=Barlow:wght@400;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0 auto;max-width:36rem;padding:1rem;background:#1d1719;color:#eddcd2;font:16px/1.45 sans-serif}
-h1,h2{color:#ff5c75}a{color:#ff5c75}
-input,select,textarea,button{font:inherit;color:inherit;background:#2c2326;border:1px solid #ff5c75;border-radius:4px;padding:.5rem;margin:.2rem 0;box-sizing:border-box}
-label{display:block;margin:.4rem 0}label>*{width:100%;display:block}
-.box{background:#2c2326;padding:.6rem;margin:.5rem 0;white-space:pre-line;overflow-wrap:anywhere}
+body{margin:0 auto;max-width:38rem;padding:1rem;background:radial-gradient(circle at top,#3b1019,#120d10 60%) fixed #120d10;color:#f1e4dc;font:16px/1.45 Barlow,sans-serif}
+h1,h2{font-family:'Rubik Wet Paint',cursive;color:#ff4d67;font-weight:400}h1{font-size:4rem;text-align:center;margin:-1.5rem 0 .5rem;text-shadow:0 3px 0 #000}
+a{color:#ff8495}
+input,select,textarea,button{font:inherit;color:inherit;background:#241a1e;border:1px solid #6d2a38;border-radius:8px;padding:.6rem;margin:.25rem 0;box-sizing:border-box;max-width:100%}
+button{background:linear-gradient(#b3173a,#7c0c26);font-weight:700;cursor:pointer}
+label{display:block;margin:.5rem 0;font-weight:700}label>*{width:100%;display:block}
+.box{background:#1e1619e6;border:1px solid #4a232c;border-left:5px solid #c41e43;border-radius:10px;padding:.8rem;margin:.7rem 0;white-space:pre-line;overflow-wrap:anywhere}
+.foto{display:block;width:8rem;height:8rem;object-fit:cover;border-radius:12px;border:2px solid #c41e43;margin:.3rem auto}.foto:not([src]){display:none}
+#home:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:.8rem}#home button{font-size:1.2rem;padding:2rem .5rem}
+.passo{display:flex;gap:.4rem}.passo input{text-align:center;flex:1;min-width:0}.passo button{width:3rem}
 </style></head><body>
-<h1>Brutal</h1><p id="msg" role="status"></p>
+<svg viewBox="0 0 360 150" role="img" aria-label="Cabana na floresta sob a lua" style="width:100%">
+<circle cx="275" cy="48" r="34" fill="#e8d5c4"/><circle cx="262" cy="40" r="7" fill="#cdb5a4"/>
+<path fill="#2b0f17" d="M0 150V90l22-45 20 45 18-60 24 62 20-38 22 46 30-15 40 12 50-20 22 15 25-55 24 52 18-40 25 50v52z"/>
+<path fill="#09070a" d="M125 150v-48l45-32 45 32v48z"/><path fill="#ffb347" d="M140 108h18v18h-18zM185 108h14v42h-14z"/>
+<path fill="#09070a" d="M148 108h2v18h-2zM140 116h18v2h-18z"/></svg><h1>Brutal</h1><p id="msg" role="status"></p>
 <section id="login"><button id="entrar">Entrar com Google</button><p><a href="" target="_blank">Abrir em nova aba</a> se o login não funcionar aqui.</p></section>
 <nav id="nav" hidden><button data-v="home">Início</button></nav>
-<section id="home" hidden><button data-v="fichas">Suas fichas</button> <button data-v="mesas">Mesas</button></section>
+<section id="home" hidden><button data-v="fichas">🔪<br>Suas fichas</button><button data-v="mesas">🕯️<br>Mesas</button></section>
 <section id="fichas" hidden><h2>Suas fichas</h2><button id="nova">Criar ficha</button><div id="lf"></div></section>
 <section id="editar" hidden><h2>Ficha</h2>
-<form id="f">
+<form id="f"><img class="foto" id="fp" alt="Retrato"><label>Imagem<input type="file" accept="image/*" data-p="fp"></label><input type="hidden" name="foto">
 <label>Nome<input name="nome" required></label>
-<label>Arquétipo<select name="arq"></select></label><div class="box" id="info"></div>
+<label>Arquétipo<select name="arq"></select></label><div class="box" id="info"></div><div id="vant"></div>
 <label>Item icônico<input name="item"></label><label>Relação afetiva<input name="relacao"></label><label>Desejo obscuro<input name="desejo"></label>
 <label>Dados (máx. 6)<input name="dados" type="number" min="0" max="6" value="6"></label>
 <label>Pontos de Tensão<input name="pt" type="number" min="0" max="10" value="0"></label>
@@ -29,8 +39,14 @@ label{display:block;margin:.4rem 0}label>*{width:100%;display:block}
 <section id="mesa" hidden><h2 id="tm"></h2><div class="box" id="link"></div>
 <h2>Passar ficha para a mesa</h2><div id="passar"></div>
 <div id="dir"><h2>Fichas na mesa</h2><div id="na"></div><h2>Assassinos e NPCs (secreto)</h2><div id="le"></div>
-<form id="g"><select name="tipo"><option>Assassino<option>NPC</select> <select id="mod"><option value="">Modelo pronto</select>
-<label>Nome<input name="nome" required></label><label>Ameaças, dados, PH, sustos, ações, apavoro e história<textarea name="txt" rows="5"></textarea></label><button>Guardar</button></form></div></section>
+<form id="g" class="box" style="white-space:normal"><img class="foto" id="gp" alt="Retrato"><label>Imagem<input type="file" accept="image/*" data-p="gp"></label><input type="hidden" name="foto"><input type="hidden" name="eid">
+<select name="tipo" aria-label="Tipo"><option>Assassino<option>NPC</select> <select id="mod" aria-label="Modelo"><option value="">Modelo pronto</select>
+<label>Nome<input name="nome" required></label>
+<div id="kill"><label>Ameaça principal<select name="am"></select></label><label>Ameaça secundária<input name="am2"></label><div class="box" id="ai"></div>
+<label>Ação única 1<select name="ac1"></select></label><label>Ação única 2<select name="ac2"></select></label>
+<label>Apavoro<select name="apav"><option>Buh!<option>Mudando de Planos!<option>Sinto Cheiro de Sangue!<option>Sua Hora Chegou!</select></label>
+<label>Dados<input name="dados" type="number" min="0" value="3"></label><label>Pontos de Horror<input name="ph" type="number" min="0" value="1"></label><label>Testes de Susto<input name="sustos" type="number" min="0" value="1"></label></div>
+<label>História<textarea name="txt" rows="4"></textarea></label><button>Guardar</button></form></div></section>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -43,10 +59,19 @@ const $=s=>document.querySelector(s),f=$('#f'),g=$('#g'),msg=t=>$('#msg').textCo
 const fail=e=>msg('Erro: '+e.message);
 addEventListener('unhandledrejection',e=>fail(e.reason));
 const A={Heroína:['Potente e Sagaz','Até o Fim: ao Arriscar Tudo para se salvar, pode manter 1 dado.',1],Atleta:['Potente e Ligeiro','Resiliência: 1 vez por Encontro, troca uma rolagem pelo valor de um Dado Marcador.',2],Valentona:['Firme e Potente','Cara Lavada: 1 vez por Encontro, descarta um dado da Pilha de Fuga.',3],Esbelta:['Desenrolado e Firme','Egocêntrica: 1 PT para cada 6 rolado.',4],Inocente:['Desenrolado e Sagaz','Carência: 1 vez por sessão, quem te ajuda no Encontro não perde os dados.',5],Nerd:['Ligeiro e Sagaz','Memória Fotográfica: 1 vez por sessão, sabe quantos dados faltam para fugir.',6],Relaxada:['Desenrolado e Ligeiro','Olé: 1 vez por Encontro, rola de novo o marcador de uma Ferida.',7],Cética:['Firme e Sagaz','Benefício da Dúvida: pode repetir Testes de Susto uma vez.',8]};
-const M={Bruto:'Brutamontes Carniceiro. Dados 6, PH 3, sustos 1. Incapacitar, Segurar. Sinto Cheiro de Sangue!',Sangria:'Assombração Amaldiçoada. Dados 4, PH 2, sustos 3. Acidentar, Possuir. Buh!',Rato:'Estratégico Perseguidor. Dados 3, PH 1, sustos 4. Acidentar, Restringir. Mudando de Planos!',Profeta:'Mestre Carniceiro. Dados 3, PH 1, sustos 3. Devorar, Possuir. Sua Hora Chegou!'};
+const M={Bruto:['Brutamontes','Carniceiro',6,3,1,'Incapacitar','Segurar','Sinto Cheiro de Sangue!'],Sangria:['Assombração','Amaldiçoada',4,2,3,'Acidentar','Possuir','Buh!'],Rato:['Estratégico','Perseguidor',3,1,4,'Acidentar','Restringir','Mudando de Planos!'],Profeta:['Mestre','Carniceiro',3,1,3,'Devorar','Possuir','Sua Hora Chegou!']};
+const T={Assombração:[['Acidentar','Incapacitar','Possuir'],'PH igual às falhas num Teste de Susto.'],Brutamontes:[['Incapacitar','Segurar'],'2 PH quando falham ao Partir Para Cima.'],Estratégico:[['Acidentar','Devorar','Incapacitar','Restringir'],'1 PH por Armadilha ativada em Suspense.'],Mestre:[['Segurar','Possuir','Devorar','Incapacitar'],'1 PH na primeira Sequela de cada Intérprete na sessão.']};
+Object.keys(T).forEach(k=>g.am.add(new Option(k)));
+function ai(){const [a,t]=T[g.am.value];for(const [i,sel] of [g.ac1,g.ac2].entries()){const v=sel.value;sel.length=0;a.forEach(x=>sel.add(new Option(x)));sel.value=a.includes(v)?v:a[i]}$('#ai').textContent='Intento único: '+t;$('#kill').hidden=g.tipo.value==='NPC'}
+g.am.onchange=g.tipo.onchange=ai;ai();
+const foto=(p,src)=>{if(!src?.startsWith('data:image/'))return;const i=new Image();i.src=src;i.className='foto';i.alt='Retrato';p.prepend(i)};
+const ver=(id,src)=>src?$('#'+id).src=src:$('#'+id).removeAttribute('src');
+document.querySelectorAll('[data-p]').forEach(inp=>inp.onchange=async()=>{const file=inp.files[0];if(!file)return;try{const b=await createImageBitmap(file),k=Math.min(1,400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.75);inp.form.foto.value=u;ver(inp.dataset.p,u)}catch{msg('Não consegui abrir essa imagem.')}});
+document.querySelectorAll('input[type=number]').forEach(n=>{const d=document.createElement('div');d.className='passo';n.before(d);const b=(t,v)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.onclick=e=>{e.preventDefault();v>0?n.stepUp():n.stepDown()};return x};d.append(n,b('−',-1),b('+',1))});
 Object.keys(A).forEach(k=>f.arq.add(new Option(k)));Object.keys(M).forEach(k=>$('#mod').add(new Option(k)));
-const info=()=>{const a=A[f.arq.value];$('#info').textContent=`Estilos: ${a[0]}\n${a[1]}\nIniciativa: ${a[2]}º`};f.arq.onchange=info;
-$('#mod').onchange=e=>{if(M[e.target.value]){g.nome.value=e.target.value;g.txt.value=M[e.target.value]}};
+const info=()=>{const a=A[f.arq.value];$('#info').textContent=`Estilos: ${a[0]}\n${a[1]}\nIniciativa: ${a[2]}º`;vant()};
+function vant(){const p=$('#vant'),e=A[f.arq.value][0];p.textContent='';for(const [n,c,d,ok] of [['Choque de Realidade',6,1,true],['Tomar Jeito',3,0,true],['Planejar Fuga',3,0,e.includes('Ligeiro')],['Resistir à Dor',2,1,e.includes('Firme')],['Surpreender',3,0,e.includes('Potente')]]){if(!ok)continue;const b=document.createElement('button');b.type='button';b.textContent=`${n} (${c} PT)`;b.onclick=()=>{if(+f.pt.value<c){msg('PT insuficientes.');return}f.pt.value-=c;f.dados.value=Math.min(6,+f.dados.value+d);msg(n+' usada. Salve a ficha.')};p.append(b,' ')}}f.arq.onchange=info;
+$('#mod').onchange=e=>{const m=M[e.target.value];if(!m)return;g.tipo.value='Assassino';g.nome.value=e.target.value;g.am.value=m[0];ai();['am2','dados','ph','sustos','ac1','ac2','apav'].forEach((k,i)=>g[k].value=m[i+1])};
 const show=v=>{msg('');document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v)};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 const btn=(p,t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;p.append(b,' ')};
@@ -59,9 +84,9 @@ const auth=firebase.auth(),db=firebase.firestore();
 let uid,me,fichas=[],atual,mesa,subs=[];
 $('#entrar').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail);
 const copia=(m,id,d)=>db.doc(`mesas/${m}/fichas/${uid}_${id}`).set({...d,uid});
-function abrirFicha(x){atual=x;f.reset();for(const k in x.d)if(f[k])f[k].value=x.d[k];info();$('#res').textContent='';show('editar')}
+function abrirFicha(x){atual=x;f.reset();f.foto.value='';for(const k in x.d)if(f[k])f[k].value=x.d[k];info();ver('fp',x.d.foto);$('#res').textContent='';show('editar')}
 function lista(){const p=$('#lf'),q=$('#passar');p.textContent=q.textContent='';
-fichas.forEach(x=>{const c=card(p,`${x.d.nome} (${x.d.arq})`);btn(c,'Abrir',()=>abrirFicha(x));
+fichas.forEach(x=>{const c=card(p,`${x.d.nome} (${x.d.arq})`);foto(c,x.d.foto);btn(c,'Abrir',()=>abrirFicha(x));
 btn(c,'Excluir',e=>{const b=e.target;if(b.textContent==='Excluir'){b.textContent='Confirmar';return}(x.d.mesas||[]).forEach(m=>db.doc(`mesas/${m}/fichas/${uid}_${x.id}`).delete());me.collection('fichas').doc(x.id).delete()});
 const s=card(q,x.d.nome);btn(s,'Passar ficha para a mesa',async()=>{const m=mesa,mesas=[...new Set([...(x.d.mesas||[]),m])];await copia(m,x.id,x.d);await me.collection('fichas').doc(x.id).update({mesas});msg('Ficha enviada.')})});
 if(!fichas.length){card(p,'Nenhuma ficha ainda.');card(q,'Crie uma ficha em Suas fichas.')}}
@@ -73,13 +98,16 @@ if(f.arq.value==='Esbelta')f.pt.value=Math.min(10,+f.pt.value+r.filter(v=>v===6)
 $('#res').textContent=`${r.join(', ')}\nSucessos: ${ok}. Perdidos: ${n-ok}. Salve a ficha.`};
 async function abrirMesa(id){const s=await db.doc('mesas/'+id).get();if(!s.exists){msg('Mesa não encontrada.');return}
 subs.forEach(u=>u());subs=[];mesa=id;const {nome,dono}=s.data();await me.collection('mesas').doc(id).set({nome});
-$('#tm').textContent=nome;$('#link').textContent='Link de convite:\n'+location.origin+location.pathname+'?mesa='+id;$('#dir').hidden=dono!==uid;$('#na').textContent=$('#le').textContent='';g.reset();show('mesa');
+$('#tm').textContent=nome;$('#link').textContent='Link de convite:\n'+location.origin+location.pathname+'?mesa='+id;$('#dir').hidden=dono!==uid;$('#na').textContent=$('#le').textContent='';limpar();show('mesa');
 if(dono!==uid)return;
-subs.push(db.collection(`mesas/${id}/fichas`).onSnapshot(q=>{$('#na').textContent='';q.forEach(d=>card($('#na'),resumo(d.data())))},fail),
-me.collection('elenco').where('mesa','==',id).onSnapshot(q=>{$('#le').textContent='';q.forEach(d=>{const x=d.data(),c=card($('#le'),`${x.nome} (${x.tipo})\n${x.txt}`);btn(c,'Excluir',e=>{const b=e.target;b.textContent==='Excluir'?b.textContent='Confirmar':d.ref.delete()})})},fail))}
+subs.push(db.collection(`mesas/${id}/fichas`).onSnapshot(q=>{$('#na').textContent='';q.forEach(d=>foto(card($('#na'),resumo(d.data())),d.data().foto))},fail),
+me.collection('elenco').where('mesa','==',id).onSnapshot(q=>{$('#le').textContent='';q.forEach(d=>{const x=d.data(),c=card($('#le'),x.tipo==='NPC'?`${x.nome} (NPC)\n${x.txt}`:`${x.nome}: ${x.am||''} ${x.am2||''}\nDados ${x.dados??'-'}, PH ${x.ph??'-'}, sustos ${x.sustos??'-'}\nAções: ${x.ac1||''}, ${x.ac2||''}\nApavoro: ${x.apav||''}\n${x.txt}`);foto(c,x.foto);
+btn(c,'Editar',()=>{limpar();g.eid.value=d.id;g.tipo.value=x.tipo;if(x.am)g.am.value=x.am;ai();for(const k of ['nome','am2','ac1','ac2','apav','dados','ph','sustos','txt','foto'])if(x[k]!=null)g[k].value=x[k];ver('gp',x.foto);g.scrollIntoView()});
+btn(c,'Excluir',e=>{const b=e.target;b.textContent==='Excluir'?b.textContent='Confirmar':d.ref.delete()})})},fail))}
 $('#criar').onclick=async()=>{const nome=$('#nm').value.trim();if(!nome)return;const r=db.collection('mesas').doc();await r.set({nome,dono:uid});$('#nm').value='';abrirMesa(r.id)};
 $('#ir').onclick=()=>{const id=$('#lk').value.trim().split('mesa=').pop();if(/^\w+$/.test(id))abrirMesa(id);else msg('Link inválido.')};
-g.onsubmit=async e=>{e.preventDefault();const d={...Object.fromEntries(new FormData(g)),mesa};g.reset();await me.collection('elenco').add(d)};
+g.onsubmit=async e=>{e.preventDefault();const {eid,...d}={...Object.fromEntries(new FormData(g)),mesa};await (eid?me.collection('elenco').doc(eid):me.collection('elenco').doc()).set(d);limpar();msg('Guardado.')};
+function limpar(){g.reset();g.eid.value=g.foto.value='';ver('gp');ai()}
 auth.onAuthStateChanged(u=>{if(!u)return;uid=u.uid;me=db.doc('users/'+uid);$('#nav').hidden=false;show('home');
 me.collection('fichas').onSnapshot(q=>{fichas=q.docs.map(d=>({id:d.id,d:d.data()}));lista()},fail);
 me.collection('mesas').onSnapshot(q=>{$('#lm').textContent='';q.forEach(d=>btn(card($('#lm'),d.data().nome),'Abrir',()=>abrirMesa(d.id)))},fail);
