@@ -5,7 +5,7 @@ document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>aba(b.dataset.a
 $('#copiar').onclick=()=>navigator.clipboard.writeText($('#link').textContent.split('\n')[1]).then(()=>msg('Link copiado.'),()=>msg('Copie o link manualmente.'));
 const confirmar=(p,t,fn)=>btn(p,t,e=>{const b=e.target;b.textContent===t?b.textContent='Confirmar':fn()});
 const barra=(v,m)=>'●'.repeat(Math.max(0,Math.min(+v||0,m)))+'○'.repeat(Math.max(0,m-(+v||0)));
-function jogador(doc){const d=doc.data(),c=card($('#na'),`${d.nome} (${d.arq})\nDados ${barra(d.dados,6)}\nTensão ${barra(d.pt,10)}\nFuga ${barra(d.fuga,6)}\nItem: ${d.item}\nRelação: ${d.relacao}\nDesejo: ${d.desejo}\n${d.notas}`);foto(c,d.foto);
+function jogador(doc){const d=doc.data(),c=card($('#na'),`${d.nome} (${d.arq})\nDados ${barra(d.dados,6)}\nTensão ${barra(d.pt,10)}\nFuga ${barra(d.fuga,6)}\nItem: ${d.item}\nRelação: ${d.relacao}\nDesejo: ${d.desejo}\n${d.notas}${JSON.parse(d.extras||'[]').map(e=>`\n${e.n}: ${e.v}`).join('')}`);foto(c,d.foto);
 confirmar(c,'Remover jogador',async()=>{const m=mesa;await db.doc('mesas/'+m).update({banidos:[...new Set([...banidos,d.uid])]});await db.doc(`mesas/${m}/fichas/${doc.id}`).delete();msg('Jogador removido.')})}
 function campanha(id,dono){const m=db.doc('mesas/'+id);banidos=[];
 document.querySelectorAll('.so').forEach(e=>e.hidden=!dono);aba('geral');lista();$('#pub').value=$('#sec').value='';$('#fs').reset();

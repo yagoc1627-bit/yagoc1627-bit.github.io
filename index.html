@@ -8,9 +8,9 @@
 <path fill="#09070a" d="M125 150v-48l45-32 45 32v48z"/><path fill="#ffb347" d="M140 108h18v18h-18zM185 108h14v42h-14z"/>
 <path fill="#09070a" d="M148 108h2v18h-2zM140 116h18v2h-18z"/></svg><h1>Brutal</h1><p id="msg" role="status"></p>
 <section id="login"><button id="entrar">Entrar com Google</button><p><a href="" target="_blank">Abrir em nova aba</a> se o login não funcionar aqui.</p></section>
-<nav id="nav" hidden aria-label="Principal"><button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 10v10h12V10"/></svg>Início</button><button data-v="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-5M8 12l9-9c3 3 1 9-5 12z"/></svg>Fichas</button><button data-v="mesas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6V10H9zM12 7c-3-2 0-5 0-5s3 3 0 5"/></svg>Mesas</button></nav>
-<section id="home" hidden><button data-v="fichas">🔪<br>Suas fichas</button><button data-v="mesas">🕯️<br>Mesas</button></section>
-<section id="fichas" hidden><h2>Suas fichas</h2><button id="nova">Criar ficha</button><div id="lf"></div></section>
+<nav id="nav" hidden aria-label="Principal"><button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 10v10h12V10"/></svg>Início</button><button data-v="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-5M8 12l9-9c3 3 1 9-5 12z"/></svg>Fichas</button><button data-v="mesas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6V10H9zM12 7c-3-2 0-5 0-5s3 3 0 5"/></svg>Mesas</button><button data-v="bib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6v16H5zM13 4h6v16h-6z"/></svg>Acervo</button><button data-v="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h.1M15 15h.1M12 12h.1"/></svg>Dados</button></nav>
+<section id="home" hidden><div id="banner"><button data-v="fichas"><b>Sobreviva à noite</b><small>Monte sua sobrevivente e encare o assassino</small></button><button data-v="mesas"><b>Reúna o grupo</b><small>Crie uma mesa e chame por link</small></button><button data-v="tools"><b>Ferramentas da direção</b><small>Sustos, iniciativa e Pontos de Horror</small></button></div><h3>Atalhos</h3><div id="atalhos"><button data-v="fichas"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="34" cy="22" r="15" fill="#e8d5c4"/><path d="M8 64c0-22 12-28 26-28s26 6 26 28z" fill="#c41e43"/><path d="M26 20h6M38 20h6" stroke="#09070a" stroke-width="4"/></svg><span>Meus personagens</span></button><button data-v="mesas"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 28h14v36H26z" fill="#e8d5c4"/><path d="M33 6c-10 10-4 18 0 18s10-8 0-18z" fill="#ffb347"/><path d="M14 58h38v6H14z" fill="#c41e43"/></svg><span>Mesas</span></button><button data-v="bib"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 12l20 6 20-6v42l-20 8-20-8z" fill="#c41e43"/><path d="M32 18v44" stroke="#e8d5c4" stroke-width="3"/><circle cx="43" cy="33" r="6" fill="#e8d5c4"/></svg><span>Biblioteca</span></button><button data-v="tools"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="18" width="38" height="38" rx="8" fill="#c41e43" transform="rotate(12 33 37)"/><g fill="#e8d5c4"><circle cx="24" cy="28" r="4"/><circle cx="33" cy="37" r="4"/><circle cx="42" cy="46" r="4"/></g></svg><span>Ferramentas</span></button><button id="atalho-novo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 54L30 34l8 8-20 20z" fill="#6b4a3a"/><path d="M30 34L58 4c4 16-4 30-20 38z" fill="#e8d5c4"/><circle cx="52" cy="46" r="5" fill="#c41e43"/></svg><span>Novo personagem</span></button></div><h3>Seus personagens</h3><div class="trilho" id="rf"></div><h3>Suas mesas</h3><div class="trilho" id="rm"></div></section>
+<section id="fichas" hidden><h2>Suas fichas</h2><button id="nova">Criar ficha</button><div id="lf" class="grade"></div></section>
 <section id="editar" hidden><h2>Ficha</h2>
 <form id="f"><img class="foto" id="fp" alt="Retrato"><label>Imagem<input type="file" accept="image/*" data-p="fp"></label><input type="hidden" name="foto">
 <fieldset><legend>Identidade</legend><label>Nome<input name="nome" required></label>
@@ -20,8 +20,17 @@
 <label>Pontos de Tensão<input name="pt" type="number" min="0" max="10" value="0"></label>
 <label>Pilha de fuga<input name="fuga" type="number" min="0" max="6" value="0"></label>
 <label>Feridas e anotações<textarea name="notas"></textarea></label>
-</fieldset><button>Salvar</button></form>
-<h2>Rolar</h2><select id="qt" aria-label="Quantos dados"><option>1<option>2<option>3<option>4<option>5<option>6</select> <label><input type="checkbox" id="estilo" style="display:inline;width:auto"> Usando um estilo meu</label><button id="rolar">Rolar</button><div class="box" id="res" aria-live="polite"></div><h2>Histórico de testes</h2><div class="box" id="hist">Nenhum teste nesta sessão.</div></section>
+</fieldset><fieldset><legend>Campos personalizados</legend><input type="hidden" name="extras"><div id="cx"></div><input id="nc" placeholder="Nome do novo campo" aria-label="Nome do novo campo"><button type="button" id="addc">Adicionar campo</button></fieldset><button>Salvar</button></form>
+<h2>Rolar</h2><select id="qt" aria-label="Quantos dados"><option>1<option>2<option>3<option>4<option>5<option>6</select> <label><input type="checkbox" id="estilo" style="display:inline;width:auto"> Usando um estilo meu</label><button id="rolar">Rolar</button><div id="dados3d" class="rolagem" aria-hidden="true"></div><div class="box" id="res" aria-live="polite"></div><h2>Histórico de testes</h2><div class="box" id="hist">Nenhum teste nesta sessão.</div></section>
+<section id="bib" hidden><h2>Biblioteca</h2>
+<details id="nb" class="box"><summary>➕ Novo conteúdo</summary><form id="fb"><img class="foto" id="bp" alt="Imagem"><label>Imagem<input type="file" accept="image/*" data-p="bp"></label><input type="hidden" name="foto"><input type="hidden" name="eid">
+<label>Categoria<select name="cat"></select></label><label>Nome<input name="nome" required></label><label>Estilos (só para arquétipo)<input name="estilos" placeholder="Ex.: Firme e Sagaz"></label><label>Descrição<textarea name="txt" rows="5"></textarea></label><button>Guardar</button></form></details>
+<input id="busca" type="search" placeholder="Buscar" aria-label="Buscar"><select id="filtro" aria-label="Categoria"><option value="">Todas as categorias</select><div id="lb" class="grade"></div></section>
+<section id="tools" hidden><h2>Ferramentas</h2>
+<div class="box"><h3>Rolador</h3><label>Quantos dados<input id="tq" type="number" min="1" max="12" value="1"></label><button data-d="4">d4</button> <button data-d="6">d6</button> <button data-d="8">d8</button> <button data-d="10">d10</button> <button data-d="12">d12</button> <button data-d="20">d20</button><div id="dados-t" class="rolagem"></div><p id="tr" aria-live="polite"></p></div>
+<div class="box"><h3>Sustos e feridas</h3><label>Jogadores<input id="jog" type="number" min="1" max="12" value="4"></label><button id="susto">Teste de Susto</button> <button id="ferir">Ferir</button><p id="sr" aria-live="polite"></p></div>
+<div class="box"><h3>Iniciativa do Encontro</h3><div id="ini"></div><p id="or">Marque quem está no encontro.</p></div>
+<div class="box"><h3>Pontos de Horror</h3><p id="ph"></p><div id="intentos"></div></div></section>
 <section id="mesas" hidden><h2>Mesas</h2>
 <input id="nm" placeholder="Nome da mesa"> <button id="criar">Criar mesa</button><br>
 <input id="lk" placeholder="Cole o link da mesa"> <button id="ir">Entrar</button><div id="lm"></div></section>
@@ -51,5 +60,8 @@
 <script src="fichas.js"></script>
 <script src="mesas.js"></script>
 <script src="campanha.js"></script>
+<script src="dados3d.js"></script>
+<script src="biblioteca.js"></script>
+<script src="ferramentas.js"></script>
 <script src="app.js"></script>
 </body></html>
