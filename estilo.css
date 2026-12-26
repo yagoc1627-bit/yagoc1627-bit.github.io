@@ -60,3 +60,10 @@ body[data-tela]>svg{display:none!important}h3{font-size:1.25rem;margin:1.2rem 0 
 .rolagem{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4rem;padding:.8rem 0}.rolagem:empty{display:none}
 #tools .box{white-space:normal}#tr,#sr,#or{white-space:pre-line}#ph{font-size:2.5rem;text-align:center;margin:0;color:#ff4d67}
 .chip{display:inline-block;margin:.2rem;padding:.5rem .7rem;border:1px solid #5a2a35;border-radius:99px}label.chip>*{width:auto;display:inline}
+/* capa da mesa e caderno */
+#capa{min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;padding:1rem;border-radius:20px;border:1px solid #6d2a38;background:#3b1019 center/cover;position:relative;overflow:hidden}
+#capa::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#09060af2)}#capa>*{position:relative;margin:0;overflow-wrap:anywhere}
+#capa h2{text-transform:uppercase;text-align:left;font-size:2rem;text-shadow:0 3px 0 #000}#capa h2::after{display:none}#desc{white-space:pre-line}
+#info-mesa{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.7rem 0}#info-mesa span{padding:.45rem .8rem;border:1px solid #3a2028;border-radius:99px;background:#19131a}#info-mesa button{margin-left:auto}
+#editar-mesa{white-space:normal}.trilha{display:flex;flex-wrap:wrap;gap:.3rem}.trilha button{background:none;box-shadow:none}
+#cad .item{display:block;width:100%;text-align:left;background:#19131a;margin:.35rem 0;overflow-wrap:anywhere}

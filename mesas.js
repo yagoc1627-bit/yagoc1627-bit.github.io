@@ -7,7 +7,7 @@ subs.forEach(u=>u());subs=[];mesa=id;const {nome,dono}=s.data();await me.collect
 $('#tm').textContent=nome;$('#link').textContent='Link de convite:\n'+location.origin+location.pathname+'?mesa='+id;$('#na').textContent=$('#le').textContent='';limpar();show('mesa');
 campanha(id,dono===uid);
 if(dono!==uid)return;
-subs.push(db.collection(`mesas/${id}/fichas`).onSnapshot(q=>{$('#na').textContent='';q.forEach(jogador);if(!q.docs.length)card($('#na'),'Ninguém enviou ficha. Compartilhe o link de convite.')},fail),
+subs.push(db.collection(`mesas/${id}/fichas`).onSnapshot(q=>{$('#na').textContent='';q.forEach(jogador);$('#njog').textContent=new Set(q.docs.map(x=>x.data().uid)).size;if(!q.docs.length)card($('#na'),'Ninguém enviou ficha. Compartilhe o link de convite.')},fail),
 me.collection('elenco').where('mesa','==',id).onSnapshot(q=>{$('#le').textContent='';q.forEach(d=>{const x=d.data(),c=card($('#le'),x.tipo==='NPC'?`${x.nome} (NPC)\n${x.txt}`:`${x.nome}: ${x.am||''} ${x.am2||''}\nDados ${x.dados??'-'}, PH ${x.ph??'-'}, sustos ${x.sustos??'-'}\nAções: ${x.ac1||''}, ${x.ac2||''}\nApavoro: ${x.apav||''}\n${x.txt}`);foto(c,x.foto);
 btn(c,'Editar',()=>{limpar();g.eid.value=d.id;g.tipo.value=x.tipo;if(x.am)g.am.value=x.am;ai();for(const k of ['nome','am2','ac1','ac2','apav','dados','ph','sustos','txt','foto'])if(x[k]!=null)g[k].value=x[k];ver('gp',x.foto);g.scrollIntoView()});
 btn(c,'Excluir',e=>{const b=e.target;b.textContent==='Excluir'?b.textContent='Confirmar':d.ref.delete()})})},fail))}
