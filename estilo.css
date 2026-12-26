@@ -13,3 +13,16 @@ body{padding-bottom:6rem}
 #nav:not([hidden]){display:flex;gap:.4rem;position:fixed;left:0;right:0;bottom:0;padding:.4rem .6rem calc(.4rem + env(safe-area-inset-bottom));background:#120d10;border-top:1px solid #6d2a38;max-width:38rem;margin:auto;z-index:2}
 #nav button{flex:1;min-height:3.4rem;line-height:1.2}#nav button[aria-current=true]{outline:2px solid #ff8495}
 button{min-height:2.8rem}fieldset{border:1px solid #4a232c;border-radius:10px;margin:.8rem 0;padding:.6rem;min-width:0}legend{color:#ff8495;font-weight:700}
+/* visual etapa 2 */
+h1{font-size:3.2rem;margin-top:0}h2{font-size:1.5rem;border-bottom:1px solid #6d2a38;padding-bottom:.3rem}
+body>svg{border-radius:18px;border:1px solid #6d2a38;background:linear-gradient(#2a0c13,#120d10)}
+body[data-tela]:not([data-tela=home])>svg{display:none}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:3rem}input:focus,select:focus,textarea:focus{outline:2px solid #ff8495}
+button{border-radius:12px;box-shadow:0 4px 12px #0007;transition:transform .1s}button:active{transform:scale(.96)}
+.box{background:linear-gradient(145deg,#2a1c21,#171114);box-shadow:0 8px 20px #0006;border-radius:16px}
+section:not([hidden]),[data-pane]:not([hidden]){animation:entra .25s ease-out}@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#nav svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:1.8;display:block;margin:auto}
+#nav button{background:none;box-shadow:none}#nav button[aria-current=true]{background:#7c0c26}
+#abas{display:flex;flex-wrap:wrap;gap:.3rem;padding:.5rem 0}#abas button{flex:none;background:#241a1e}#abas button[aria-current=true]{background:#b3173a}
+[hidden]{display:none!important}

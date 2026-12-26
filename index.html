@@ -8,7 +8,7 @@
 <path fill="#09070a" d="M125 150v-48l45-32 45 32v48z"/><path fill="#ffb347" d="M140 108h18v18h-18zM185 108h14v42h-14z"/>
 <path fill="#09070a" d="M148 108h2v18h-2zM140 116h18v2h-18z"/></svg><h1>Brutal</h1><p id="msg" role="status"></p>
 <section id="login"><button id="entrar">Entrar com Google</button><p><a href="" target="_blank">Abrir em nova aba</a> se o login não funcionar aqui.</p></section>
-<nav id="nav" hidden aria-label="Principal"><button data-v="home">🏠<br>Início</button><button data-v="fichas">🔪<br>Fichas</button><button data-v="mesas">🕯️<br>Mesas</button></nav>
+<nav id="nav" hidden aria-label="Principal"><button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 10v10h12V10"/></svg>Início</button><button data-v="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-5M8 12l9-9c3 3 1 9-5 12z"/></svg>Fichas</button><button data-v="mesas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6V10H9zM12 7c-3-2 0-5 0-5s3 3 0 5"/></svg>Mesas</button></nav>
 <section id="home" hidden><button data-v="fichas">🔪<br>Suas fichas</button><button data-v="mesas">🕯️<br>Mesas</button></section>
 <section id="fichas" hidden><h2>Suas fichas</h2><button id="nova">Criar ficha</button><div id="lf"></div></section>
 <section id="editar" hidden><h2>Ficha</h2>
@@ -26,16 +26,22 @@
 <input id="nm" placeholder="Nome da mesa"> <button id="criar">Criar mesa</button><br>
 <input id="lk" placeholder="Cole o link da mesa"> <button id="ir">Entrar</button><div id="lm"></div></section>
 <section id="mesa" hidden><h2 id="tm"></h2><div class="box" id="link"></div>
-<h2>Passar ficha para a mesa</h2><div id="passar"></div>
-<div id="dir"><h2>Fichas na mesa</h2><div id="na"></div><h2>Assassinos e NPCs (secreto)</h2><div id="le"></div>
-<form id="g" class="box" style="white-space:normal"><img class="foto" id="gp" alt="Retrato"><label>Imagem<input type="file" accept="image/*" data-p="gp"></label><input type="hidden" name="foto"><input type="hidden" name="eid">
+<button id="copiar">Copiar link</button>
+<div id="abas"><button data-aba="geral">Mural</button><button data-aba="sess">Sessões</button><button data-aba="jog" class="so">Jogadores</button><button data-aba="elenco" class="so">Elenco</button><button data-aba="seg" class="so">Segredos</button></div>
+<div data-pane="geral"><h2>Mural da mesa</h2><div class="box" id="mural"></div>
+<div class="so"><textarea id="pub" rows="4" placeholder="Avisos que todos veem" aria-label="Avisos públicos"></textarea><button id="spub">Publicar aviso</button></div>
+<h2>Minhas fichas</h2><div id="passar"></div></div>
+<div data-pane="sess"><h2>Histórico de sessões</h2><form id="fs" class="so box"><label>Título<input name="titulo" required></label><label>Data<input name="data" type="date"></label><label>O que aconteceu (todos veem)<textarea name="resumo" rows="4"></textarea></label><button>Registrar sessão</button></form><div id="ls"></div></div>
+<div data-pane="jog"><h2>Jogadores</h2><div id="na"></div><div id="ban"></div></div>
+<div data-pane="elenco"><h2>Assassinos e NPCs</h2><div id="le"></div><form id="g" class="box" style="white-space:normal"><img class="foto" id="gp" alt="Retrato"><label>Imagem<input type="file" accept="image/*" data-p="gp"></label><input type="hidden" name="foto"><input type="hidden" name="eid">
 <select name="tipo" aria-label="Tipo"><option>Assassino<option>NPC</select> <select id="mod" aria-label="Modelo"><option value="">Modelo pronto</select>
 <label>Nome<input name="nome" required></label>
 <div id="kill"><label>Ameaça principal<select name="am"></select></label><label>Ameaça secundária<input name="am2"></label><div class="box" id="ai"></div>
 <label>Ação única 1<select name="ac1"></select></label><label>Ação única 2<select name="ac2"></select></label>
 <label>Apavoro<select name="apav"><option>Buh!<option>Mudando de Planos!<option>Sinto Cheiro de Sangue!<option>Sua Hora Chegou!</select></label>
 <label>Dados<input name="dados" type="number" min="0" value="3"></label><label>Pontos de Horror<input name="ph" type="number" min="0" value="1"></label><label>Testes de Susto<input name="sustos" type="number" min="0" value="1"></label></div>
-<label>História<textarea name="txt" rows="4"></textarea></label><button>Guardar</button></form></div></section>
+<label>História<textarea name="txt" rows="4"></textarea></label><button>Guardar</button></form></div>
+<div data-pane="seg"><h2>Anotações secretas</h2><textarea id="sec" rows="10" aria-label="Anotações secretas"></textarea><button id="ssec">Salvar segredos</button></div></section>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -44,5 +50,6 @@
 <script src="base.js"></script>
 <script src="fichas.js"></script>
 <script src="mesas.js"></script>
+<script src="campanha.js"></script>
 <script src="app.js"></script>
 </body></html>

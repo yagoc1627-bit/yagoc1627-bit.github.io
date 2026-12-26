@@ -8,10 +8,10 @@ function lista(){const p=$('#lf'),q=$('#passar');p.textContent=q.textContent='';
 fichas.forEach(x=>{const c=card(p,`${x.d.nome} (${x.d.arq})`);foto(c,x.d.foto);btn(c,'Abrir',()=>abrirFicha(x));
 btn(c,'Duplicar',()=>me.collection('fichas').doc().set({...x.d,nome:x.d.nome+' (cópia)',mesas:[]}));
 btn(c,'Excluir',e=>{const b=e.target;if(b.textContent==='Excluir'){b.textContent='Confirmar';return}(x.d.mesas||[]).forEach(m=>db.doc(`mesas/${m}/fichas/${uid}_${x.id}`).delete());me.collection('fichas').doc(x.id).delete()});
-const s=card(q,x.d.nome);btn(s,'Passar ficha para a mesa',async()=>{const m=mesa,mesas=[...new Set([...(x.d.mesas||[]),m])];await copia(m,x.id,x.d);await me.collection('fichas').doc(x.id).update({mesas});msg('Ficha enviada.')})});
+const s=card(q,x.d.nome);btn(s,'Passar ficha para a mesa',async()=>{const m=mesa,mesas=[...new Set([...(x.d.mesas||[]),m])];await copia(m,x.id,x.d);await me.collection('fichas').doc(x.id).update({mesas});msg('Ficha enviada.')});if((x.d.mesas||[]).includes(mesa))btn(s,'Retirar da mesa',async()=>{await db.doc(`mesas/${mesa}/fichas/${uid}_${x.id}`).delete();await me.collection('fichas').doc(x.id).update({mesas:x.d.mesas.filter(m=>m!==mesa)});msg('Ficha retirada.')})});
 if(!fichas.length){card(p,'Nenhuma ficha ainda.');card(q,'Crie uma ficha em Suas fichas.')}}
 $('#nova').onclick=()=>abrirFicha({id:me.collection('fichas').doc().id,d:{}});
-f.onsubmit=async e=>{e.preventDefault();const d={...Object.fromEntries(new FormData(f)),mesas:atual.d.mesas||[]};atual={id:atual.id,d:fichas.find(x=>x.id===atual.id)?.d||d};d.mesas=atual.d.mesas||[];atual.d=d;await me.collection('fichas').doc(atual.id).set(d);await Promise.all(d.mesas.map(m=>copia(m,atual.id,d)));msg('Ficha salva.')};
+f.onsubmit=async e=>{e.preventDefault();const d={...Object.fromEntries(new FormData(f)),mesas:atual.d.mesas||[]};atual={id:atual.id,d:fichas.find(x=>x.id===atual.id)?.d||d};d.mesas=atual.d.mesas||[];atual.d=d;await me.collection('fichas').doc(atual.id).set(d);const r=await Promise.allSettled(d.mesas.map(m=>copia(m,atual.id,d)));msg(r.some(x=>x.status==='rejected')?'Ficha salva, mas uma mesa não aceitou a atualização.':'Ficha salva.')};
 $('#rolar').onclick=()=>{const tem=+f.dados.value,n=Math.min(+$('#qt').value,tem),min=$('#estilo').checked?3:4;if(!n){$('#res').textContent='Sem dados.';return}
 const r=Array.from({length:n},()=>1+Math.floor(Math.random()*6)),ok=r.filter(v=>v>=min).length;f.dados.value=tem-n+ok;
 if(f.arq.value==='Esbelta')f.pt.value=Math.min(10,+f.pt.value+r.filter(v=>v===6).length);
