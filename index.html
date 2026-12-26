@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brutal: a mesa</title>
+<style>
+body{margin:0 auto;max-width:36rem;padding:1rem;background:#1d1719;color:#eddcd2;font:16px/1.45 sans-serif}
+h1,h2{color:#ff5c75}a{color:#ff5c75}
+input,select,textarea,button{font:inherit;color:inherit;background:#2c2326;border:1px solid #ff5c75;border-radius:4px;padding:.5rem;margin:.2rem 0;box-sizing:border-box}
+label{display:block;margin:.4rem 0}label>*{width:100%;display:block}
+.box{background:#2c2326;padding:.6rem;margin:.5rem 0;white-space:pre-line;overflow-wrap:anywhere}
+</style></head><body>
+<h1>Brutal</h1><p id="msg" role="status"></p>
+<section id="login"><button id="entrar">Entrar com Google</button><p><a href="" target="_blank">Abrir em nova aba</a> se o login não funcionar aqui.</p></section>
+<nav id="nav" hidden><button data-v="home">Início</button></nav>
+<section id="home" hidden><button data-v="fichas">Suas fichas</button> <button data-v="mesas">Mesas</button></section>
+<section id="fichas" hidden><h2>Suas fichas</h2><button id="nova">Criar ficha</button><div id="lf"></div></section>
+<section id="editar" hidden><h2>Ficha</h2>
+<form id="f">
+<label>Nome<input name="nome" required></label>
+<label>Arquétipo<select name="arq"></select></label><div class="box" id="info"></div>
+<label>Item icônico<input name="item"></label><label>Relação afetiva<input name="relacao"></label><label>Desejo obscuro<input name="desejo"></label>
+<label>Dados (máx. 6)<input name="dados" type="number" min="0" max="6" value="6"></label>
+<label>Pontos de Tensão<input name="pt" type="number" min="0" max="10" value="0"></label>
+<label>Pilha de fuga<input name="fuga" type="number" min="0" max="6" value="0"></label>
+<label>Feridas e anotações<textarea name="notas"></textarea></label>
+<button>Salvar</button></form>
+<h2>Rolar</h2><select id="qt" aria-label="Quantos dados"><option>1<option>2<option>3<option>4<option>5<option>6</select> <label><input type="checkbox" id="estilo" style="display:inline;width:auto"> Usando um estilo meu</label><button id="rolar">Rolar</button><div class="box" id="res"></div></section>
+<section id="mesas" hidden><h2>Mesas</h2>
+<input id="nm" placeholder="Nome da mesa"> <button id="criar">Criar mesa</button><br>
+<input id="lk" placeholder="Cole o link da mesa"> <button id="ir">Entrar</button><div id="lm"></div></section>
+<section id="mesa" hidden><h2 id="tm"></h2><div class="box" id="link"></div>
+<h2>Passar ficha para a mesa</h2><div id="passar"></div>
+<div id="dir"><h2>Fichas na mesa</h2><div id="na"></div><h2>Assassinos e NPCs (secreto)</h2><div id="le"></div>
+<form id="g"><select name="tipo"><option>Assassino<option>NPC</select> <select id="mod"><option value="">Modelo pronto</select>
+<label>Nome<input name="nome" required></label><label>Ameaças, dados, PH, sustos, ações, apavoro e história<textarea name="txt" rows="5"></textarea></label><button>Guardar</button></form></div></section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// COLE AQUI a configuração do seu projeto Firebase
+const firebaseConfig = {apiKey:"AIzaSyAWeLM4-iV0UNbW1ww4aTcjbqi9d4gR1jA", authDomain:"brutal-rpg-21f5e.firebaseapp.com", projectId:"brutal-rpg-21f5e", storageBucket:"brutal-rpg-21f5e.firebasestorage.app", messagingSenderId:"916553021289", appId:"1:916553021289:web:49c6da62e5bbb95b15aff8"};
+
+const $=s=>document.querySelector(s),f=$('#f'),g=$('#g'),msg=t=>$('#msg').textContent=t;
+const fail=e=>msg('Erro: '+e.message);
+addEventListener('unhandledrejection',e=>fail(e.reason));
+const A={Heroína:['Potente e Sagaz','Até o Fim: ao Arriscar Tudo para se salvar, pode manter 1 dado.',1],Atleta:['Potente e Ligeiro','Resiliência: 1 vez por Encontro, troca uma rolagem pelo valor de um Dado Marcador.',2],Valentona:['Firme e Potente','Cara Lavada: 1 vez por Encontro, descarta um dado da Pilha de Fuga.',3],Esbelta:['Desenrolado e Firme','Egocêntrica: 1 PT para cada 6 rolado.',4],Inocente:['Desenrolado e Sagaz','Carência: 1 vez por sessão, quem te ajuda no Encontro não perde os dados.',5],Nerd:['Ligeiro e Sagaz','Memória Fotográfica: 1 vez por sessão, sabe quantos dados faltam para fugir.',6],Relaxada:['Desenrolado e Ligeiro','Olé: 1 vez por Encontro, rola de novo o marcador de uma Ferida.',7],Cética:['Firme e Sagaz','Benefício da Dúvida: pode repetir Testes de Susto uma vez.',8]};
+const M={Bruto:'Brutamontes Carniceiro. Dados 6, PH 3, sustos 1. Incapacitar, Segurar. Sinto Cheiro de Sangue!',Sangria:'Assombração Amaldiçoada. Dados 4, PH 2, sustos 3. Acidentar, Possuir. Buh!',Rato:'Estratégico Perseguidor. Dados 3, PH 1, sustos 4. Acidentar, Restringir. Mudando de Planos!',Profeta:'Mestre Carniceiro. Dados 3, PH 1, sustos 3. Devorar, Possuir. Sua Hora Chegou!'};
+Object.keys(A).forEach(k=>f.arq.add(new Option(k)));Object.keys(M).forEach(k=>$('#mod').add(new Option(k)));
+const info=()=>{const a=A[f.arq.value];$('#info').textContent=`Estilos: ${a[0]}\n${a[1]}\nIniciativa: ${a[2]}º`};f.arq.onchange=info;
+$('#mod').onchange=e=>{if(M[e.target.value]){g.nome.value=e.target.value;g.txt.value=M[e.target.value]}};
+const show=v=>{msg('');document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v)};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
+const btn=(p,t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;p.append(b,' ')};
+const card=(p,t)=>{const d=document.createElement('div');d.className='box';d.textContent=t+'\n';p.append(d);return d};
+const resumo=d=>`${d.nome} (${d.arq})\nDados ${d.dados}, PT ${d.pt}, fuga ${d.fuga}\nItem: ${d.item}\nRelação: ${d.relacao}\nDesejo: ${d.desejo}\n${d.notas}`;
+
+if(!firebaseConfig.apiKey){msg('Falta colar a configuração do Firebase no index.html.')}else{
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+let uid,me,fichas=[],atual,mesa,subs=[];
+$('#entrar').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail);
+const copia=(m,id,d)=>db.doc(`mesas/${m}/fichas/${uid}_${id}`).set({...d,uid});
+function abrirFicha(x){atual=x;f.reset();for(const k in x.d)if(f[k])f[k].value=x.d[k];info();$('#res').textContent='';show('editar')}
+function lista(){const p=$('#lf'),q=$('#passar');p.textContent=q.textContent='';
+fichas.forEach(x=>{const c=card(p,`${x.d.nome} (${x.d.arq})`);btn(c,'Abrir',()=>abrirFicha(x));
+btn(c,'Excluir',e=>{const b=e.target;if(b.textContent==='Excluir'){b.textContent='Confirmar';return}(x.d.mesas||[]).forEach(m=>db.doc(`mesas/${m}/fichas/${uid}_${x.id}`).delete());me.collection('fichas').doc(x.id).delete()});
+const s=card(q,x.d.nome);btn(s,'Passar ficha para a mesa',async()=>{const m=mesa,mesas=[...new Set([...(x.d.mesas||[]),m])];await copia(m,x.id,x.d);await me.collection('fichas').doc(x.id).update({mesas});msg('Ficha enviada.')})});
+if(!fichas.length){card(p,'Nenhuma ficha ainda.');card(q,'Crie uma ficha em Suas fichas.')}}
+$('#nova').onclick=()=>abrirFicha({id:me.collection('fichas').doc().id,d:{}});
+f.onsubmit=async e=>{e.preventDefault();const d={...Object.fromEntries(new FormData(f)),mesas:atual.d.mesas||[]};atual={id:atual.id,d:fichas.find(x=>x.id===atual.id)?.d||d};d.mesas=atual.d.mesas||[];atual.d=d;await me.collection('fichas').doc(atual.id).set(d);await Promise.all(d.mesas.map(m=>copia(m,atual.id,d)));msg('Ficha salva.')};
+$('#rolar').onclick=()=>{const tem=+f.dados.value,n=Math.min(+$('#qt').value,tem),min=$('#estilo').checked?3:4;if(!n){$('#res').textContent='Sem dados.';return}
+const r=Array.from({length:n},()=>1+Math.floor(Math.random()*6)),ok=r.filter(v=>v>=min).length;f.dados.value=tem-n+ok;
+if(f.arq.value==='Esbelta')f.pt.value=Math.min(10,+f.pt.value+r.filter(v=>v===6).length);
+$('#res').textContent=`${r.join(', ')}\nSucessos: ${ok}. Perdidos: ${n-ok}. Salve a ficha.`};
+async function abrirMesa(id){const s=await db.doc('mesas/'+id).get();if(!s.exists){msg('Mesa não encontrada.');return}
+subs.forEach(u=>u());subs=[];mesa=id;const {nome,dono}=s.data();await me.collection('mesas').doc(id).set({nome});
+$('#tm').textContent=nome;$('#link').textContent='Link de convite:\n'+location.origin+location.pathname+'?mesa='+id;$('#dir').hidden=dono!==uid;$('#na').textContent=$('#le').textContent='';g.reset();show('mesa');
+if(dono!==uid)return;
+subs.push(db.collection(`mesas/${id}/fichas`).onSnapshot(q=>{$('#na').textContent='';q.forEach(d=>card($('#na'),resumo(d.data())))},fail),
+me.collection('elenco').where('mesa','==',id).onSnapshot(q=>{$('#le').textContent='';q.forEach(d=>{const x=d.data(),c=card($('#le'),`${x.nome} (${x.tipo})\n${x.txt}`);btn(c,'Excluir',e=>{const b=e.target;b.textContent==='Excluir'?b.textContent='Confirmar':d.ref.delete()})})},fail))}
+$('#criar').onclick=async()=>{const nome=$('#nm').value.trim();if(!nome)return;const r=db.collection('mesas').doc();await r.set({nome,dono:uid});$('#nm').value='';abrirMesa(r.id)};
+$('#ir').onclick=()=>{const id=$('#lk').value.trim().split('mesa=').pop();if(/^\w+$/.test(id))abrirMesa(id);else msg('Link inválido.')};
+g.onsubmit=async e=>{e.preventDefault();const d={...Object.fromEntries(new FormData(g)),mesa};g.reset();await me.collection('elenco').add(d)};
+auth.onAuthStateChanged(u=>{if(!u)return;uid=u.uid;me=db.doc('users/'+uid);$('#nav').hidden=false;show('home');
+me.collection('fichas').onSnapshot(q=>{fichas=q.docs.map(d=>({id:d.id,d:d.data()}));lista()},fail);
+me.collection('mesas').onSnapshot(q=>{$('#lm').textContent='';q.forEach(d=>btn(card($('#lm'),d.data().nome),'Abrir',()=>abrirMesa(d.id)))},fail);
+const c=new URLSearchParams(location.search).get('mesa');if(c)abrirMesa(c)})}
+</script></body></html>
