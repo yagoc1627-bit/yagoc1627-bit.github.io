@@ -1,8 +1,9 @@
 import OBR, { buildEffect, buildShape, buildLabel } from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
 import { HEAD } from "./effects.js";
-import { LISTA, NIVEIS, ARMAS } from "./magias.js";
+import { LISTA, NIVEIS, ARMAS, ARMAS_OP } from "./magias.js";
 import { DANO } from "./dano.js";
 import { applyHPMessage, HP_KEY as HP, HP_COLORS } from "./hp-security.js";
+import { ataque } from "./armas.js";
 const DND = new Set([...NIVEIS, ...ARMAS].flatMap(n => n[1]));
 // assinatura própria de cada nome: muda o desenho do ruído, o giro e o tom
 const semente = txt => ([...txt].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7)) / 9973;
@@ -139,6 +140,13 @@ async function toca({ i, o, d }) {
   if ("PBCEZ".includes(s.tipo) || (s.tipo === "H" && Math.hypot(d.x - o.x, d.y - o.y) > dpi / 2))
     await ("qkjeh".includes(s.el) ? circulo(13, s.el, o, dpi * 1.4, 1100) : circulo(4, s.el, o, dpi * .95, 650));
   const cs = Math.cos(ang), sn = Math.sin(ang);
+  // Use os sprites apenas para itens que pertencem às listas de armas; se o
+  // nome ainda não tiver sprite ou a carga falhar, preserva a animação antiga.
+  const arma = [...ARMAS, ...ARMAS_OP].some(grupo => grupo[1].includes(s));
+  if (arma) {
+    try { if (await ataque(s, o, d, ang, dpi, { circulo, gira, linha })) return; }
+    catch (error) { console.error(`Falha na animação da arma “${s.nome}”; usando efeito padrão.`, error); }
+  }
   const voa = async (de, ate, curva, ms, r, fim) => {
     const em = q => quadrado({ x: de.x + (ate.x - de.x) * q - Math.sin(ang) * curva * Math.sin(q * Math.PI),
       y: de.y + (ate.y - de.y) * q + Math.cos(ang) * curva * Math.sin(q * Math.PI) }, r);
