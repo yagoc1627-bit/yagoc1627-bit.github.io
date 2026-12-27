@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>
+body{margin:0;padding:8px;font:14px system-ui;color:#f3ead9}h4{margin:8px 0 4px;color:#ff9a8f;font-size:12px;text-transform:uppercase}
+button{display:flex;justify-content:space-between;width:100%;margin:4px 0;padding:10px 12px;font:inherit;color:inherit;background:#2b2c31;border:1px solid #4a4b52;border-radius:12px;cursor:pointer}.on{border-color:#e0535f;background:#4a1b26}</style><div id="m">Carregando…</div><script type="module">
+import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
+import {abrirJanela} from "https://yagoc1627-bit.github.io/dossie-paranormal-v020/janela.js";
+OBR.onReady(async()=>{
+ const gm=await OBR.player.getRole()=="GM",eu=await OBR.player.getId(),token=(await OBR.player.getSelection())?.[0];
+ const meta=await OBR.room.getMetadata(),fichas=Object.entries(meta).filter(([k,v])=>k.startsWith("dossie/f/")&&v&&(gm||v.dono==eu)).map(([,v])=>v);
+ let ameacas=[];if(gm)try{ameacas=JSON.parse(localStorage.getItem("dossie"))?.criaturas??[]}catch{}
+ const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e};
+ const botao=(nome,info,ligado,pedido)=>el("button",{className:ligado?"on":"",onclick:async()=>{localStorage.setItem("dossie-abrir",JSON.stringify({...pedido,token,quando:Date.now()}));await abrirJanela()}},el("span",{textContent:nome}),el("small",{textContent:ligado?"neste token":info}));
+ m.replaceChildren(el("h4",{textContent:gm?"Fichas dos jogadores":"Minhas fichas"}),...fichas.map(f=>botao(f.nome,f.classe,f.token==token,{tipo:"ficha",id:f.id})),botao("+ Nova ficha","",false,{tipo:"nova"}),
+  ...(gm?[el("h4",{textContent:"Monstros e NPCs"}),...ameacas.map((c,n)=>botao(c.nome,c.tipo??"Monstro",c.token==token,{tipo:"ameaca",id:n})),ameacas.length?"":el("small",{textContent:"Crie fichas na aba Ameaças."})]:[]));
+});
+</script>
