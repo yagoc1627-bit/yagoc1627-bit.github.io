@@ -1,0 +1,29 @@
+,99][n]);
+ const bonus=p=>Math.max(f.treino[p]??0,per.includes(p)?5:0),extraPer=p=>(p=="Iniciativa"&&ativas.includes("Iniciativa Aprimorada")?5:0)+(p=="Tecnologia"&&pod.includes("Hacker")?5:0);
+ const rec=Object.entries(c).map(([k,[base,gn,a]])=>{const x=a?f[a]:0,max=base+x+(niv-1)*(gn+x)+(k=="PV"?(f.origem=="Desgarrado"?5:0)+(ativas.includes("Casca Grossa")?niv:0):0),at=f.atual[k]??max;
+  return el("label",{className:at<=max/2?"alerta":""},`${k} (máx. ${max})`,el("input",{type:"number",value:at,onchange:e=>{f.atual[k]=+e.target.value;g()}}))});
+ // armas: nome; dados; c (corpo a corpo) ou d (disparo)
+ const armas=(f.armas||"").split("\n").filter(Boolean).map(l=>{const[n,d="",t="c"]=l.split(";").map(x=>x.trim()),corpo=t!="d",p=corpo?"Luta":"Pontaria";
+  const extra=(corpo?f.FOR:0)+(f.origem=="Lutador"&&corpo?1:0)+(f.origem=="Militar"&&!corpo?1:0),m=d.match(/^(\d*d\d+)([+-]\d+)?$/i),t2=m?(+m[2]||0)+extra:0;
+  return el("div",{className:"l"},el("span",{textContent:n}),el("button",{textContent:"Atacar",onclick:()=>teste(f[corpo?"FOR":"AGI"],bonus(p),n)}),el("button",{textContent:"Dano",onclick:()=>rolar(m?m[1]+(t2?(t2>0?"+":"")+t2:""):d,n+" (dano)")}))});
+ const c_pe=()=>{const[base,gn,a]=c.PE;return base+f[a]+(niv-1)*(gn+f[a])};
+ const corpo=el("fieldset",{disabled:!editavel(f)},
+  campo("Nome",f,"nome","text",g),
+  el("div",{className:"g"},el("label",{},"Classe",escolha(Object.keys(CLASSE).map(k=>[k,k]),f.classe,v=>{f.classe=v;g()})),
+   el("label",{},"NEX",escolha([...Array(19)].map((_,n)=>(n+1)*5).concat(99).map(n=>[n,n+"%"]),f.nex,v=>{f.nex=+v;g()}))),
+  el("label",{},"Origem",escolha(Object.keys(ORIGENS).map(k=>[k,k]),f.origem,v=>{f.origem=v;g()})),
+  el("p",{textContent:`Poder da origem: ${poder}. Perícias: ${per.join(" e ")||"duas à escolha do mestre"}.`}),
+  el("div",{className:"g"},...ATR.map(a=>campo(a,f,a,"number",g))),
+  el("div",{className:"g"},...rec),
+  el("p",{textContent:`Defesa ${10+f.AGI+(f.origem=="Policial"?1:0)} · PE por turno ${niv} · Carga ${(q=>q>0?5*q:2)(f.FOR+(ativas.includes("Inventário Otimizado")?f.INT:0))} · DT de ritual ${10+niv+f.PRE}`}),
+  el("p",{textContent:"Habilidade de classe: "+HAB[f.classe]}),
+  el("label",{},"Trilha (a partir de NEX 10%)",escolha([["","Sem trilha"],...Object.keys(TRILHAS[f.classe]).map(k=>[k,k])],f.trilha,v=>{f.trilha=v;g()})),
+  ...hab.map((h,n)=>el("div",{textContent:`NEX ${[10,40,65,99][n]}%: ${h}${f.nex>=[10,40,65,99][n]?" (ativa)":""}`})),
+  el("h2",{textContent:"Poderes"}),...pod.map(p=>el("div",{className:"l"},el("span",{textContent:p}),el("button",{textContent:"Remover",onclick:()=>{f.poderes=pod.filter(x=>x!=p);g()}}))),
+  el("h2",{textContent:"Rituais"}),...rit.map(r=>{const[e,c]=RITUAIS[r],custo=CUSTO[c],pe=f.atual.PE??c_pe();return el("div",{className:"l"},el("span",{textContent:`${r} (${e} ${c}º)`}),
+   el("button",{textContent:`Conjurar ${custo} PE`,onclick:()=>{if(custo>niv||custo>pe)return OBR.isAvailable&&OBR.notification.show(custo>pe?"PE insuficientes.":"Custo acima do limite de PE por turno.","WARNING");f.atual.PE=pe-custo;registrar({quem,titulo:"conjurou "+r,total:custo+" PE",dados:[]});g()}}),
+   el("button",{textContent:"Remover",onclick:()=>{f.rituais=rit.filter(x=>x!=r);g()}}))}),
+  el("h2",{textContent:"Ataques"}),...armas,campo("Uma arma por linha: nome; dados; c ou d",f,"armas","area",g),
+  el("h2",{textContent:"Perícias"}),
+  ...PER.map(([p,a])=>el("div",{className:"l"},el("span",{textContent:`${p} (${a})${extraPer(p)?" +"+extraPer(p):""}`}),
+   escolh
