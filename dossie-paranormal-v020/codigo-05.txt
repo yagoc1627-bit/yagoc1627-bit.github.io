@@ -1,0 +1,24 @@
+alterar esse token.","WARNING")}}
+const ehToken=i=>i.type=="IMAGE"&&i.layer!="MAP"&&(mestre||i.visible);
+const nomeToken=t=>t.text?.plainText?.trim()||t.name||"Sem nome";
+const sincFicha=f=>ligar(f.token,{pv:f.atual.PV??pvMax(f),max:pvMax(f),temp:f.temp||0,gm:!!f.soGM,barra:!f.semBarra});
+const sincMonstro=c=>ligar(c.token,{pv:c.atual??c.pv,max:c.pv,temp:0,gm:c.soGM!==false,barra:true});
+// dano consome primeiro a vida temporária
+function ajuste(fn){const n=el("input",{type:"number",min:0,placeholder:"Valor","ariaLabel":"Valor de dano ou cura"});return el("div",{className:"l"},n,el("button",{textContent:"Dano",onclick:()=>+n.value>0&&fn(+n.value)}),el("button",{textContent:"Cura",onclick:()=>+n.value>0&&fn(-n.value)}))}
+function vinculo(o,salva,sinc,padraoGM){
+ const marca=(rot,v,fn)=>el("label",{className:"marca"},el("input",{type:"checkbox",checked:v,onchange:e=>fn(e.target.checked)}),rot);
+ const escolher=async id=>{await ligar(o.token);o.token=id;await salva();sinc(o);tela()};
+ const atual=tokens.find(t=>t.id==o.token);
+ return el("div",{},el("p",{textContent:"Token vinculado: "+(atual?nomeToken(atual):"nenhum")}),
+  el("details",{},el("summary",{textContent:`Escolher token do mapa (${tokens.length})`}),
+   tokens.length?el("div",{className:"tokens"},...tokens.map(t=>el("button",{className:t.id==o.token?"on":"",onclick:()=>escolher(t.id)},el("img",{src:t.image?.url??"",alt:""}),el("span",{textContent:nomeToken(t)})))):el("p",{textContent:"Nenhum token encontrado. Abra uma cena e coloque os tokens no mapa."})),
+  atual?el("button",{textContent:"Desvincular",onclick:()=>escolher("")}):"",
+  mestre||!pronto?marca("Barra só para o mestre",o.soGM??padraoGM,v=>{o.soGM=v;salva();sinc(o)}):"",
+  marca("Esconder a barra do Dossiê",!!o.semBarra,v=>{o.semBarra=v;salva();sinc(o)}));
+}
+// penalidades: atributos afetados (vazio = nenhum), valor nos testes, Defesa
+const EFEITOS={Abalado:["AGI FOR INT PRE VIG",-2,0],Debilitado:["AGI FOR VIG",-5,0],Esmorecido:["INT PRE",-5,0],Fraco:["AGI FOR VIG",-2,0],Frustrado:["INT PRE",-2,0],Desprevenido:["",0,-5],"Vulnerável":["",0,-5],"Combate Defensivo":["",0,5]};
+const extra={d:0,v:0},especial={};
+const DADOS=[4,6,8,10,12],LONGAS=["Fuzil de caça","Fuzil de assalto","Fuzil de precisão"],DISPARO=["Arco","Besta","Arco composto","Balestra"];
+// página do PDF de cada item
+const PAG={"Combatente:Acuidade com Arma":25,"Combatente:Armamento Pesado":25,"Combatente:Ataque de Oportunidade":25,"Combatente:Combater com Duas Armas":25,"Combatente:Combate Defensivo":25,"Combatente:Golpe Demolidor":25,"Combatente:Golpe Pesado":25,"Combatente:Incansável":25,"Combatente:Presteza Atlética":25,"Combatente:Proteção Pesada":25,"Combatente:Reflexos Defensivos":25,"Combatente:Saque Rápido":25,"Combatente:Segurar o Gatilho":25,"Combatente:Sentido Tático":26,"Combatente:Tanque de Guerra":26,"Combatente:Tiro Certeiro":26,"Combatente:Tiro de Cobertura":26,"Combatente:Transcender":26,"Combatente:Treinamento em Perícia":26,"Especialista:Acuidade com Arma":29,"Especialista:Balística Avançada":29,"Especialista:Conhecimento Aplicado":29,"Especialista:Hacker":29,"Especialista:Mãos Rápidas":29,"Especialista:Mochila de Utilidades":29,"Especialista:M
