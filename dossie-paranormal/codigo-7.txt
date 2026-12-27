@@ -1,0 +1,13 @@
+Buscar regra",oninput:e=>filtrar(e.target.value)}),lista,campo("Minhas anotações do livro",db,"notas","area")];
+}};
+function tela(){
+ $("nav").replaceChildren(...Object.keys(telas).map(t=>el("button",{textContent:t,className:t==aba?"on":"",onclick:()=>{aba=t;tela()}})));
+ $("main").replaceChildren(...telas[aba]());
+}
+$("#rolar").onclick=()=>rolar($("#expr").value);
+tela();
+if(OBR.isAvailable)OBR.onReady(async()=>{
+ quem=await OBR.player.getName();eu=await OBR.player.getId();lerSala(await OBR.room.getMetadata());pronto=true;
+ OBR.room.onMetadataChange(m=>{lerSala(m);if(!document.activeElement?.matches("main input,main textarea"))tela()});mestre=await OBR.player.getRole()=="GM";
+ OBR.broadcast.onMessage("dossie/rolagem",({data})=>registrar(data));tela();
+});
