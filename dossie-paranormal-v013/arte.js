@@ -1,0 +1,26 @@
+// ilustrações originais em SVG
+const svg=(c,d)=>`<svg viewBox="0 0 100 100" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
+export const ARTE={
+Sangue:svg("#d8434c",'<path fill="#4a1016" d="M20 30L8 8l24 14q18-8 36 0L92 8 80 30q10 30-10 52L50 94 30 82Q10 60 20 30z"/><path d="M28 40l14 7M72 40l-14 7M30 62q20 26 40 0l-6 3-4 9-5-8-5 10-5-10-5 8-4-9z"/><path d="M50 8v12M39 80v14M63 78v10"/>'),
+Morte:svg("#c9c4b4",'<path fill="#14121a" d="M50 5C20 12 14 50 10 95h80C86 50 80 12 50 5z"/><path fill="#c9c4b4" d="M34 36q16-16 32 0 4 20-8 24v10H42V60Q30 56 34 36z"/><circle cx="43" cy="44" r="5" fill="#000"/><circle cx="57" cy="44" r="5" fill="#000"/><path d="M50 50l-3 6h6zM46 64v6M54 64v6"/>'),
+Conhecimento:svg("#e0b64a",'<path fill="#33280c" d="M50 8l44 78H6z"/><path d="M22 60q28-30 56 0-28 30-56 0z"/><circle cx="50" cy="60" r="10" fill="#e0b64a"/><circle cx="50" cy="60" r="3" fill="#000"/><path d="M50 26v10M32 36l5 7M68 36l-5 7M10 94h80"/>'),
+Energia:svg("#a879e8",'<circle cx="50" cy="50" r="42" stroke-dasharray="14 7 3 7"/><path fill="#3b1f66" d="M58 6L26 56h20l-8 38 36-54H52z"/><path d="M14 30l10 6M84 62l-10 5M80 20l-7 9M20 76l9-6"/>'),
+Humano:svg("#9fb4c0",'<circle cx="50" cy="50" r="44" stroke-dasharray="3 6"/><path fill="#1f2a33" d="M28 24q22-12 44 0v30Q66 80 50 88 34 80 28 54z"/><path d="M36 46h10M54 46h10M50 50v12M41 72h18"/>'),
+Combatente:svg("#d8434c",'<path d="M16 16l56 56M84 16L28 72M62 82l20-20M38 82L18 62M74 74l12 12M26 74L14 86"/>'),
+Especialista:svg("#7fc0a0",'<circle cx="42" cy="42" r="28"/><path d="M62 62l26 26M28 46q14-24 28 0M42 30v4"/>'),
+Ocultista:svg("#a879e8",'<circle cx="50" cy="50" r="42"/><path d="M50 8l25 76L10 37h80L25 84z"/><circle cx="50" cy="50" r="7" fill="#a879e8"/>')};
+export const arte=(nome,cls="arte")=>{const d=document.createElement("div");d.className=cls;d.innerHTML=ARTE[nome]??ARTE[Object.keys(ARTE).find(k=>String(nome).startsWith(k))??"Humano"];return d};
+export const CAPA=`<svg viewBox="0 0 900 120" preserveAspectRatio="xMidYMid slice"><rect width="900" height="120" fill="#1b0f17"/><circle cx="720" cy="48" r="34" fill="#a5232e"/><path fill="#0b080d" d="M0 120V90l60-20 20 18 40-48 30 50 50-30 40 25 70-40 40 45 90-22 60 20 80-35 60 38 100-20 80 15 80-30V120z"/><g fill="#050406"><path d="M600 120l6-42q-14-2-10-10l8-2q-2-16 9-16t9 16l8 2q4 8-10 10l6 42z"/><path d="M650 120l5-34q-8-16 6-18-2-12 7-12t7 12q14 2 6 18l5 34z"/></g><text x="24" y="62" fill="#f0e6d0" font-size="38" font-family="'Special Elite',monospace">DOSSIÊ PARANORMAL</text><text x="26" y="88" fill="#c9b9a0" font-size="15" font-family="monospace">Arquivo confidencial da Ordem</text></svg>`;
+// retratos originais das criaturas
+const q=(c,f,d)=>svg(c,`<rect x="3" y="3" width="94" height="94" rx="14" fill="${f}" stroke-opacity=".4"/>${d}`),olho=(x,y,c="#fff")=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${c}" stroke="none"/>`;
+Object.assign(ARTE,{
+"Zumbi de Sangue Bestial":q("#ff6b6b","#2b080c",'<path fill="#6d1620" d="M10 70q4-36 40-36t40 36l-8 18-6-16-10 14-6-16H40l-6 16-10-14-6 16z"/><path fill="#14060a" d="M28 40l22-22 22 22-8 22H36z"/><path d="M31 41l6 8 5-9 5 9 6-9 4 9 6-9 6 6M38 60l5-8 6 8 6-8 6 7"/>'),
+"Zumbi de Sangue":q("#ff6b6b","#24090d",'<path fill="#7a1c26" d="M36 20q14-12 28 0 8 16-4 30l16 8 10 28M40 50L24 58 12 86M36 92l6-28h16l6 28"/><path d="M42 36h16l-3 7-3-5-3 6-3-6zM12 86l-5 6M12 86l2 8M86 86l6 6M86 86l-2 8"/>'),
+"Aberração de Carne":q("#f08a80","#2a0b0e",'<path fill="#7d2b2e" d="M30 24q20-16 40 0 20 20 12 46L66 86H34L18 70Q10 44 30 24z"/><circle cx="50" cy="56" r="17" fill="#14060a"/><path d="M36 48l8 7M50 39v11M64 48l-8 7M66 64l-9-5M50 73V62M34 64l9-5M20 40L6 28M80 40l14-12M24 76L10 92M76 76l14 16"/>'+olho(36,28,"#000")+olho(64,28,"#000")),
+"Enpap-X":q("#e8b04a","#1f1408",'<path fill="#57361a" d="M34 14h32l4 22 18 14-6 40H66l-4-20H38l-4 20H18l-6-40 18-14z"/><path d="M38 28l10 4M62 28l-10 4M40 44h20M12 56q-12 16 6 34M88 56q12 16-6 34" stroke-dasharray="6 4"/>'+olho(43,23,"#ff4b3a")+olho(57,23,"#ff4b3a")),
+"Cão Rubro":q("#ff6b6b","#260a0c",'<path fill="#64141c" d="M10 58l10-24 10 12h34l14-22 6 20 12 10-10 12-14-2-6 26-8-22H38l-8 22-6-28z"/>'+olho(78,46,"#ffd04a")),
+"Relojoeiro Oco":q("#d8d2c0","#121116",'<circle cx="50" cy="56" r="28" fill="#2c2933"/><path d="M50 36v20l14 8M50 28V14M36 14h28M30 80L18 94M70 80l12 14"/>'),
+"Carpideira Cinzenta":q("#bfb8c8","#17151c",'<path fill="#3a3545" d="M50 10q28 8 24 40l14 42H12l14-42Q22 18 50 10z"/><ellipse cx="50" cy="42" rx="12" ry="18" fill="#0c0b10"/><path d="M45 38v26M55 38v30"/>'),
+"O Arquivista":q("#e0b64a","#221a08",'<path fill="#4a3810" d="M22 92l10-56h36l10 56z"/><path d="M28 14h44v18H28zM50 14v18M20 58l-12 8 12 10M80 58l12 8-12 10"/>'+olho(39,23,"#e0b64a")+olho(61,23,"#e0b64a")+olho(50,52,"#e0b64a")+olho(42,68,"#e0b64a")+olho(58,78,"#e0b64a")),
+"Estática Viva":q("#b98cff","#160c2a",'<rect x="20" y="24" width="60" height="46" rx="6" fill="#2d1a52"/><path d="M26 48l8-12 8 22 8-28 8 30 8-20 8 8M40 24L28 8M60 24L72 8M34 70l-8 22 12-10M66 70l8 22-12-10"/>'),
+"Cultista":q("#9fb4c0","#111820",'<path fill="#25333f" d="M50 8Q24 18 22 54l-8 38h72l-8-38Q76 18 50 8z"/><path fill="#d9d2c4" d="M38 32h24v18L50 64 38 50z"/><path d="M42 40h5M53 40h5M45 52h10"/>')});
