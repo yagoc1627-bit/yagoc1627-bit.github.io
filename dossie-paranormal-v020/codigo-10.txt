@@ -1,0 +1,41 @@
+oken);
+ if(!pronto){db.fichas=db.fichas.filter(x=>x.id!=f.id);if(!apagar)db.fichas.push(f);salvar();return tela()}
+ try{await OBR.room.setMetadata({["dossie/f/"+f.id]:apagar?undefined:f})}
+ catch{OBR.notification.show("Não salvou: a sala atingiu o limite de dados. Encurte textos ou apague fichas antigas.","ERROR")}
+}
+const lerSala=m=>{cena=m["dossie/cena"]??vazia();sala={};for(const[k,v] of Object.entries(m))if(k.startsWith("dossie/f/")&&v)sala[v.id]=v};
+const $=s=>document.querySelector(s);
+function el(tag,props={},...filhos){const e=Object.assign(document.createElement(tag),props);e.append(...filhos);return e}
+const campo=(rot,obj,k,tipo="text",fim=salvar)=>el("label",{},rot,el(tipo=="area"?"textarea":"input",{...(tipo=="area"?{}:{type:tipo}),value:obj[k]??"",onchange:e=>{obj[k]=tipo=="number"?+e.target.value:e.target.value;fim();tela()}}));
+const escolha=(ops,v,fn)=>el("select",{onchange:e=>fn(e.target.value)},...ops.map(([val,t])=>el("option",{value:val,textContent:t,selected:val==v})));
+const dado=f=>1+Math.floor(Math.random()*f);
+
+function rolar(expr,titulo=expr,secreto=false){
+ const partes=expr.replace(/\s/g,"").toLowerCase().match(/^(\d*)d(4|6|8|10|12|20)([+-]\d+)?$/);
+ if(!partes)return alert("Use o formato 2d6+3 (d4, d6, d8, d10, d12 ou d20).");
+ const n=Math.min(+partes[1]||1,20),f=+partes[2],b=+partes[3]||0;
+ const v=Array.from({length:n},()=>dado(f));
+ enviar(titulo,f,v,v.reduce((a,c)=>a+c,0)+b,secreto);
+}
+function teste(attr,bonus,titulo,secreto=false,perito=0){
+ attr+=extra.d;bonus+=extra.v;
+ const v=Array.from({length:Math.min(attr>=0?attr+1:1-attr,20)},()=>dado(20));
+ const d=attr>=0?Math.max(...v):Math.min(...v),pe=perito?dado(perito):0;enviar(titulo,20,v,d+bonus+pe,secreto,perito?[{f:perito,n:pe}]:[]);return d;
+}
+function editavel(f){return !pronto||mestre||f.dono==eu}
+function enviar(titulo,f,v,total,secreto,mais=[]){
+ const msg={quem,titulo,total,secreto,dados:[...v.map(n=>({f,n})),...mais]};
+ if(pronto)OBR.broadcast.sendMessage("dossie/rolagem",msg,{destination:secreto?"LOCAL":"ALL"});
+ if(!pronto||secreto){lancar(msg);registrar(msg)}
+}
+const registrar=m=>$("#log").prepend(el("div",{textContent:`${m.quem}, ${m.titulo}: ${m.total} (${m.dados.map(d=>d.n).join(", ")})`}));
+
+const telas={
+Ficha(){
+ const todas=fichas(),ids=Object.keys(todas);if(!todas[sel])sel=ids.find(k=>todas[k].dono==eu)??ids[0];
+ const nova=el("button",{textContent:"Nova ficha",onclick:()=>{const n=novaFicha();sel=n.id;gravar(n)}});
+ const antigas=pronto&&db.fichas.length?el("button",{textContent:"Compartilhar fichas antigas",onclick:async()=>{for(const x of db.fichas.splice(0))await gravar({...novaFicha(),...x,id:Date.now().toString(36)+dado(999)});salvar();tela()}}):"";
+ if(!sel)return[el("p",{textContent:"Nenhuma ficha ainda. Crie a primeira."}),nova,antigas];
+ const f=structuredClone(todas[sel]),g=()=>gravar(f),niv=f.nex>=99?20:f.nex/5,c=CLASSE[f.classe],[per,poder]=ORIGENS[f.origem]??[[],""];
+ const pod=f.poderes??[],rit=f.rituais??[],hab=TRILHAS[f.classe][f.trilha]??[],ativas=hab.filter((_,n)=>f.nex>=[10,40,65,99][n]);
+ const cond=[...new Set([...(f.cond??[]),...(cena.lista.find(x=>x.id==f.id)?.efeitos??[]).map(e=>e.n).filter(n=>EFEITOS[n])])],pen
