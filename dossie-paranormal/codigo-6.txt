@@ -1,0 +1,36 @@
+a([[0,"Destreinado"],[5,"Treinado"],[10,"Veterano"],[15,"Expert"]],bonus(p),v=>{if(+v)f.treino[p]=+v;else delete f.treino[p];g()}),
+   el("button",{textContent:"Testar",onclick:()=>teste(f[a],bonus(p)+extraPer(p),p)}))),
+  campo("Inventário, poderes e rituais",f,"inv","area",g),
+  el("button",{textContent:"Excluir ficha",onclick:e=>{if(e.target.textContent=="Confirmar")gravar(f,true);else e.target.textContent="Confirmar"}}));
+ return[el("div",{className:"l"},escolha(ids.map(k=>[k,todas[k].nome]),sel,v=>{sel=v;tela()}),nova),antigas,corpo];
+},
+Adicionar(){
+ const atual=fichas()[sel];if(!atual)return[el("p",{textContent:"Crie ou escolha uma ficha na aba Ficha."})];
+ const lista=el("div");
+ const item=(texto,tem,por)=>el("div",{className:"l"},el("span",{textContent:texto}),el("button",{textContent:tem?"Na ficha":"Adicionar à ficha",disabled:tem||!editavel(atual),onclick:e=>{const f=structuredClone(fichas()[sel]);por(f);e.target.disabled=true;e.target.textContent="Na ficha";gravar(f)}}));
+ const filtrar=q=>{const ok=t=>t.toLowerCase().includes(q.toLowerCase()),sec=(t,itens)=>el("details",{open:!!q},el("summary",{textContent:t}),...itens);
+  lista.replaceChildren(
+   sec("Poderes de "+atual.classe,PODERES[atual.classe].filter(ok).map(p=>item(p,atual.poderes?.includes(p),f=>f.poderes=[...(f.poderes??[]),p]))),
+   sec("Rituais",Object.entries(RITUAIS).filter(([n,[e]])=>ok(n+" "+e)).map(([n,[e,c]])=>item(`${n} (${e} ${c}º)`,atual.rituais?.includes(n),f=>f.rituais=[...(f.rituais??[]),n]))),
+   sec("Armas",ARMAS.filter(a=>ok(a[0])).map(([n,d,t])=>item(`${n} ${d}`,(atual.armas??"").split("\n").some(l=>l.startsWith(n+";")),f=>f.armas=[f.armas,`${n}; ${d}; ${t}`].filter(Boolean).join("\n")))))};
+ filtrar("");
+ return[el("p",{textContent:"Adicionando em: "+atual.nome}),el("input",{placeholder:"Buscar poder, ritual ou arma",oninput:e=>filtrar(e.target.value)}),lista];
+},
+Ameaças(){
+ if(pronto&&!mestre)return[el("p",{textContent:"Somente o mestre vê as ameaças."})];
+ const criar=m=>{const[nome,elem,pv,def,atq,dano,nota]=m;db.criaturas.push({nome,elem,pv,def,atq,dano,nota});salvar();tela()};
+ return[el("div",{className:"l"},escolha([["","Adicionar modelo"],...MODELOS.map((m,n)=>[n,`${m[0]} (${m[1]})`])],"",v=>criar(MODELOS[v])),
+   el("button",{textContent:"Em branco",onclick:()=>criar(["Nova ameaça","",10,10,"1d20","1d6",""])})),
+  ...db.criaturas.map((c,n)=>{const[,q,b]=c.atq.match(/^(\d+)d20([+-]\d+)?/i)||[0,1,0];
+   return el("details",{open:n==db.criaturas.length-1},el("summary",{textContent:`${c.nome} · PV ${c.pv}`}),campo("Nome",c,"nome"),
+    el("div",{className:"g"},campo("Elemento",c,"elem"),campo("PV",c,"pv","number"),campo("Defesa",c,"def","number"),campo("Ataque",c,"atq"),campo("Dano",c,"dano")),
+    campo("Notas e habilidades",c,"nota","area"),
+    el("div",{className:"l"},el("button",{textContent:"Atacar em segredo",onclick:()=>teste(+q,+b||0,c.nome+" ataca",true)}),
+     el("button",{textContent:"Rolar dano em segredo",onclick:()=>rolar(c.dano,c.nome+" causa",true)}),
+     el("button",{textContent:"Excluir",onclick:e=>{if(e.target.textContent=="Confirmar"){db.criaturas.splice(n,1);salvar();tela()}else e.target.textContent="Confirmar"}})))})];
+},
+Regras(){
+ const lista=el("div");
+ const filtrar=q=>lista.replaceChildren(...Object.entries(REGRAS).filter(([k,v])=>(k+v).toLowerCase().includes(q.toLowerCase())).map(([k,v])=>el("details",{},el("summary",{textContent:k}),el("p",{textContent:v}))));
+ filtrar("");
+ return[el("input",{placeholder:"
