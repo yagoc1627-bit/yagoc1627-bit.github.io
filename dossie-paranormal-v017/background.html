@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import {iniciarBarras} from "https://yagoc1627-bit.github.io/dossie-paranormal-v017/barras.js";
+import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
+const abrir=async()=>OBR.modal.open({id:"dossie/app",url:"https://yagoc1627-bit.github.io/dossie-paranormal-v017/index.html",width:Math.round(await OBR.viewport.getWidth()*.92),height:Math.round(await OBR.viewport.getHeight()*.88)});
+OBR.onReady(()=>{
+ iniciarBarras();
+ OBR.action.onOpenChange(async a=>{if(a){await abrir();await OBR.action.close()}});
+ OBR.broadcast.onMessage("dossie/rolagem",({data})=>{
+  if(Date.now()-localStorage.getItem("dossie-aberto")<2500)return; // a janela aberta já anima
+  OBR.modal.open({id:"dossie/dados",url:"https://yagoc1627-bit.github.io/dossie-paranormal-v017/dados.html?r="+encodeURIComponent(JSON.stringify(data)),fullScreen:true,hideBackdrop:true,hidePaper:true,disablePointerEvents:true});
+ });
+});
+</script>
