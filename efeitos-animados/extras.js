@@ -53,3 +53,104 @@ post("glitch","Glitch","👾","Digital:00fff0:ff0080,Corrompido:30ff30:8000ff",`
 post("antigo","Filme antigo","🎞️","Sépia:ffe0ae:000000,Preto e branco:f0f0f0:000000",`float lum=dot(o,vec3(.3,.59,.11)); float risco=step(.996,n(vec2(u.x*180.,floor(t*12.))))+step(.985,h(floor(xy*.25)+floor(t*12.))); vec3 v=lum*a*(.9+.1*h(vec2(floor(t*14.),1.)))*(1.-.5*dot(c,c)*.6)+risco*.3;`);
 post("noturna","Visão noturna","🌙","Verde:40ff60:000000,Térmica:ff7a20:200050",`float lum=dot(o,vec3(.3,.59,.11)); vec3 v=mix(b,a,clamp(lum*1.8,0.,1.))*(.9+.1*sin(xy.y*1.5))+(h(floor(xy*.5)+floor(t*20.))-.5)*.18;`);
 add("cachoeira","Cachoeira","💧",0,"Cristalina:e8fbff:2a86c0,Tóxica:e0ff9a:3a7a10",`float f=fbm(vec2(u.x*22.,u.y*4.-t*3.)); float esp=smoothstep(.7,1.,u.y)*fbm(p*12.-t); float lado=smoothstep(0.,.2,u.x)*smoothstep(1.,.8,u.x); return out4(mix(b,a,smoothstep(.45,.75,f)+esp), (f*1.1+esp)*lado);`);
+function redo(id, body, blend) {
+  FX[id].sksl = HEAD + LIB + MAIN + POLAR + body + "}";
+  if (blend) FX[id].blend = blend;
+}
+redo("fogo",`vec2 q=vec2(c.x*2.2, u.y*3.+t*2.4);
+ vec2 w=vec2(fbm(q*1.3+vec2(0.,t)), fbm(q*1.3+vec2(5.2,t*1.3)))-.5;
+ float f=fbm(q+w*1.8); float y=1.-u.y;
+ float x=c.x+w.x*.55*y;
+ float corpo=1.-abs(x)*(1.25+y*1.4);
+ float m=clamp((corpo+(f-.5)*1.5-y*.75)*1.5,0.,1.)*smoothstep(0.,.14,u.y)*smoothstep(1.,.86,u.y);
+ vec3 col=mix(a*.35,a,smoothstep(.05,.4,m)); col=mix(col,b,smoothstep(.4,.75,m)); col=mix(col,vec3(1.,.97,.9),smoothstep(.78,1.,m));
+ float fag=pt(p,vec2(.15,-1.6),11.,.09,.22,t,.45)*smoothstep(.8,.1,abs(c.x))*u.y*smoothstep(0.,.3,u.y);
+ float halo=oval(vec2(u.x,u.y*1.2-.25))*(.16+.06*n(vec2(t*8.,2.)));
+ return out4(col*smoothstep(0.,.3,m)+b*fag+a*halo, smoothstep(0.,.35,m)+fag+halo);`,"SCREEN");
+redo("chuva",`float s=0.;
+ for(int i=0;i<3;i++){ float z=float(i); vec2 q=vec2(p.x+p.y*(k*.45+.06),p.y)*vec2(55.+z*30.,4.+z*2.5);
+  q.y-=t*(13.+z*4.); q.y+=h(vec2(floor(q.x),z))*17.; vec2 cel=floor(q), f=fract(q);
+  s+=step(.72-k*.18,h(cel+z*31.))*smoothstep(.2,0.,abs(f.x-.5))*pow(f.y,3.)*smoothstep(1.,.9,f.y)*(.75-z*.18); }
+ float gota=0.; for(int i=0;i<2;i++){ float z=float(i); vec2 q=p*(9.+z*5.)+z*4.3; vec2 cel=floor(q); float fase=fract(t*1.6+h(cel+2.));
+  vec2 o=vec2(h(cel),h(cel+9.))*.5+.25; float d=length((fract(q)-o)*vec2(1.,1.5)); gota+=line(d-fase*.24,.012)*(1.-fase)*(1.-fase); }
+ float raio=step(.9,k)*pow(n(vec2(t*.9,3.)),9.)*(.5+.5*step(.4,n(vec2(t*17.,9.))))*3.;
+ return out4(mix(a,vec3(1.),clamp(raio,0.,.8)), (s*1.3+gota*.55+fbm(p*2.5+t*.3)*k*.22+raio*.35)*box(u));`);
+redo("nevoa",`vec2 q=p*2.4; vec2 w=vec2(fbm(q+t*.09), fbm(q+vec2(4.1,1.7)-t*.07));
+ float f=fbm(q+w*2.2+vec2(t*.12,0.)); float luz=fbm(q+w*2.2+vec2(t*.12,0.)-.12);
+ vec3 col=a*(.82+clamp((f-luz)*2.4,-.18,.3));
+ return out4(col, smoothstep(.28,.78,f)*.9*box(u));`);
+redo("fumaca",`float alt=1.-u.y; vec2 q=vec2(c.x*2./(.55+alt*1.3), u.y*3.+t*.55);
+ vec2 w=vec2(fbm(q*1.4+t*.15),fbm(q*1.4+7.))-.5; float f=fbm(q*1.5+w*2.);
+ float m=smoothstep(1.,.15,abs(c.x+w.x*.8*alt)/(.28+alt*.65))*smoothstep(0.,.45,u.y)*smoothstep(1.,.82,u.y);
+ return out4(mix(b,a,smoothstep(.3,.8,f))*(.85+w.y*.5), smoothstep(.25,.72,f)*m*1.4);`);
+redo("agua",`vec2 w=vec2(fbm(p*3.+t*.18),fbm(p*3.-t*.15+5.))-.5;
+ float d1=vor(p*6.+w*2.,t*1.1); float d2=vor(p*9.-w*2.+3.,t*.8);
+ float luz=pow(d1,4.)*.8+pow(d2,5.)*.7; float fundo=fbm(p*2.+w);
+ return out4(mix(b*(.7+fundo*.6),a,clamp(luz,0.,1.))+pow(luz,3.)*.35, (.48+luz*.5)*box(u));`);
+redo("neve",`float s=0.; for(int i=0;i<4;i++){ float z=float(i); float dens=7.+z*5.;
+  vec2 q=(p+z*2.3)*dens-vec2(.25,1.)*t*(2.2-z*.35); q.x+=sin(q.y*.7+t+z*2.)*.35;
+  vec2 cel=floor(q), f=fract(q)-.5; vec2 o=(vec2(h(cel),h(cel+7.))-.5)*.5;
+  s+=step(.45,h(cel+3.))*smoothstep(.17+z*.02,.01,length(f-o))*(1.-z*.18); }
+ return out4(mix(a,b,u.y*.5), s*box(u));`);
+redo("luz",`float l=.82+.18*fbm(vec2(t*6.,1.)); l*=1.-k*step(.66,n(vec2(t*3.,5.)))*step(.4,h(vec2(floor(t*18.),2.)));
+ float d=length(c+(vec2(n(vec2(t*5.,7.)),n(vec2(t*5.,11.)))-.5)*.05);
+ float g2=(1./(1.+d*d*9.)-.1)*1.11*step(d,1.); float nucleo=exp(-d*d*40.);
+ return out4(mix(a,vec3(1.,.96,.88),nucleo*.8), clamp(g2+nucleo*.5,0.,1.)*l);`,"SCREEN");
+redo("raios",`float s=0., clarao=0.;
+ for(int i=0;i<2;i++){ float z=float(i); float tk=floor(t*7.)+z*13.; float on=step(.4,h(vec2(tk,z)));
+  float d=c.y-(fbm(vec2(c.x*3.+tk,tk*.7))-.5)*1.6*(1.-c.x*c.x);
+  float gal=d-(fbm(vec2(c.x*9.+tk,5.))-.5)*.7*smoothstep(-.3,.6,c.x);
+  s+=on*(line(d,.012)*2.+line(d,.09)*.45+line(gal,.006)*step(-.3,c.x)); clarao+=on*.08; }
+ float fim=smoothstep(1.,.6,abs(c.x));
+ return out4(mix(a,b,clamp(s-.5,0.,1.)), (s*fim+clarao*oval(u))*box(u));`,"SCREEN");
+redo("portal",`float giro=g+1.8/(r+.25)-t*1.3; vec2 q=vec2(cos(giro),sin(giro))*1.8+r*3.5-t*.35;
+ float f=fbm(q+fbm(q*2.)); float disco=smoothstep(.86,.72,r); float aro=line(r-.8-(fbm(dir*4.+t)-.5)*.09,.025);
+ float fio=pow(smoothstep(.45,.85,f),2.);
+ vec3 col=mix(a*.12,a,smoothstep(.3,.65,f))*smoothstep(0.,.55,r)+b*(fio+aro*1.3);
+ return out4(col, (disco+aro)*smoothstep(1.,.92,r));`);
+const FOLHA = `
+vec2 fl(vec2 p, float dens, vec2 vel, float t, float petala){
+ vec2 res=vec2(0.);
+ for(int i=0;i<2;i++){ float z=float(i); vec2 q=(p+z*4.7)*dens*(1.+z*.5)-vel*t*(1.-z*.25);
+  q.x+=sin(q.y*.9+t+z*2.)*.6; vec2 cel=floor(q), d=fract(q)-.5; float s=h(cel+3.);
+  d-=(vec2(h(cel),h(cel+7.))-.5)*.3; float ang=t*(.6+s*1.6)*(s>.2?1.:-1.)+s*40.;
+  d=vec2(d.x*cos(ang)-d.y*sin(ang), d.x*sin(ang)+d.y*cos(ang));
+  d.y/=.3+.7*abs(sin(t*1.7+s*23.));
+  float forma=mix(length(vec2(d.x,abs(d.y)+.17))-.32, length(vec2(d.x,d.y*(1.5+d.x*2.2)))-.23, petala);
+  float al=step(.66,h(cel+11.))*smoothstep(.025,-.015,forma)*(1.-z*.3);
+  float luz=.7+d.y*1.8+s*.35-smoothstep(.025,0.,abs(d.y))*.3*(1.-petala);
+  if(al>res.x) res=vec2(al,luz); }
+ return res; }
+`;
+function solta(id, petala) {
+  FX[id].sksl = HEAD + LIB + FOLHA + MAIN + `
+ vec2 f=fl(p, ${petala ? "7." : "5.5"}, vec2(.55,.8), t, ${petala ? "1." : "0."});
+ return out4(mix(a,b,n(p*5.))*f.y, f.x*box(u));}`;
+}
+solta("folhas", false); solta("petalas", true);
+redo("lava",`vec2 w=vec2(fbm(p*3.+t*.07),fbm(p*3.+8.-t*.05))-.5; vec2 q=p*4.5+w*2.4;
+ float d=vor(q,t*.25); float rocha=fbm(p*14.+w*3.); float fenda=smoothstep(.45,.9,d+(rocha-.5)*.35);
+ float pulso=.82+.18*sin(t*1.5+fbm(p*2.)*9.);
+ vec3 col=mix(vec3(.05,.025,.02)+b*rocha*.3, b, smoothstep(.25,.6,d));
+ col=mix(col,a*pulso,fenda); col=mix(col,vec3(1.,.95,.7),smoothstep(.75,1.,fenda*d*pulso));
+ return out4(col, box(u));`);
+redo("aurora",`vec3 col=vec3(0.); float soma=0.;
+ for(int i=0;i<3;i++){ float z=float(i); float base=.45+z*.17+(fbm(vec2(u.x*2.5+z*5.,t*.12))-.5)*.55;
+  float d=base-u.y; float cortina=d>0.?exp(-d*7.):exp(d*45.);
+  float raios=.35+fbm(vec2(u.x*38.+z*9.+fbm(vec2(u.x*5.,t*.2))*5.,t*.6));
+  float v=cortina*raios*(.75-z*.15); col+=mix(a,b,clamp(d*2.6,0.,1.))*v; soma+=v; }
+ return out4(col/max(soma,.001), soma*box(u));`,"SCREEN");
+redo("gelo",`vec2 w=vec2(fbm(p*6.),fbm(p*6.+4.))-.5; float m=min(min(u.x,1.-u.x),min(u.y,1.-u.y));
+ float cresce=smoothstep(.34,0.,m+(fbm(p*5.)-.5)*.3);
+ float d1=vor(p*9.+w*2.,0.), d2=vor(p*22.+w*3.,0.);
+ float cristal=pow(1.-abs(fbm(p*16.+w*4.)*2.-1.),6.);
+ float br=pt(p,vec2(0),16.,.09,.25,t,0.)*pow(abs(sin(t*2.+n(p*13.)*20.)),6.);
+ vec3 col=mix(b,a,clamp(d1*.5+d2*.25+cristal*.7,0.,1.));
+ return out4(col+br, (cresce*(.45+d1*.3+cristal*.5)+br*cresce)*smoothstep(0.,.03,m));`);
+redo("bolhas",`float al=0., brilho=0.;
+ for(int i=0;i<3;i++){ float z=float(i); vec2 q=(p+z*3.1)*(6.+z*3.)+vec2(0.,t*(.9-z*.15));
+  q.x+=sin(q.y*1.4+t+z)*.18; vec2 cel=floor(q), d=fract(q)-.5; d-=(vec2(h(cel),h(cel+7.))-.5)*.3;
+  float raio=.12+h(cel+5.)*.18; float l=length(d)/raio; float on=step(.55,h(cel+3.))*(1.-z*.25);
+  al+=on*(pow(clamp(l,0.,1.),4.)*.8+.08)*smoothstep(1.08,.95,l);
+  brilho+=on*(smoothstep(.3,.05,length(d/raio-vec2(-.4,-.4)))+smoothstep(.2,.05,length(d/raio-vec2(.45,.45)))*.4); }
+ return out4(mix(a,b,clamp(brilho,0.,1.)), (al+brilho)*box(u));`);

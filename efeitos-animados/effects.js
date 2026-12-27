@@ -5,10 +5,10 @@ uniform vec3 a; uniform vec3 b; uniform float k; uniform float power; uniform fl
 float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+1.),f.x), f.y); }
-float fbm(vec2 p){ return n(p)*.57+n(p*2.03)*.29+n(p*4.01)*.14; }
-float oval(vec2 u){ return smoothstep(1.,.15,length(u*2.-1.)); }
-float box(vec2 u){ vec2 e=smoothstep(0.,.08,u)*smoothstep(0.,.08,1.-u); return e.x*e.y; }
-half4 out4(vec3 c, float al){ al=clamp(al*power,0.,1.); return half4(c*al,al); }
+float fbm(vec2 q){ float s=0., w=.5; for(int i=0;i<4;i++){ s+=w*n(q); q=vec2(q.x*1.6+q.y*1.2, q.y*1.6-q.x*1.2); w*=.5; } return s*1.067; }
+float oval(vec2 u){ float d=length(u*2.-1.); return pow(clamp(1.-d*d,0.,1.),1.6); }
+float box(vec2 u){ float m=min(min(u.x,1.-u.x),min(u.y,1.-u.y)); return smoothstep(0.,.16,m*(.3+1.4*fbm(u*6.))); }
+half4 out4(vec3 c, float al){ c=max(mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.1),0.); c+=c*c*c*.1; al=clamp(al*power,0.,1.); al=clamp(al+(h(c.xy*311.+al*97.)-.5)*.012*step(.004,al),0.,1.); return half4(c*al,al); }
 `;
 export const MAIN = "half4 main(float2 xy){ vec2 u=xy/size; float t=mod(time,600.)*speed; vec2 p=u*vec2(size.x/size.y,1.);";
 const s = body => HEAD + MAIN + body + "}";
