@@ -3,15 +3,19 @@
 h2,h3{font-family:Georgia,serif;margin:10px 0 6px}h3{font-size:14px;color:#f0b35a}
 input,button{width:100%;box-sizing:border-box;background:#262139;color:inherit;border:1px solid #3b3457;border-radius:8px;padding:9px;font:inherit;margin-bottom:4px;text-align:left}
 small{float:right;opacity:.6}</style>
-<button id="x">✕ Fechar</button><h2>D&amp;D</h2><input id="busca" placeholder="Buscar magia"><div id="lista"></div>
+<button id="x">✕ Fechar</button><div id="sis"><button id="dd">🐉 D&amp;D</button><button id="op">👁️ Ordem Paranormal</button></div>
+<div id="abas" style="display:none;gap:6px;margin:8px 0"><button id="tm">✨ Magias D&amp;D</button><button id="ta">⚔️ Armas</button></div><input id="busca" placeholder="Buscar" style="display:none"><div id="lista"></div>
 <script type="module">
 import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
-import { NIVEIS, LISTA } from "./magias.js";
+import { NIVEIS, ARMAS, RITUAIS, ARMAS_OP, LISTA } from "./magias.js";
 const token = new URLSearchParams(location.search).get("token"), $ = id => document.getElementById(id);
 const fecha = () => OBR.popover.close("efeitos-animados/magias");
+let aba = [], par = [NIVEIS, ARMAS];
+function sistema(p, nome) { par = p; aba = p[0]; $("tm").textContent = nome; $("sis").style.display = "none"; $("abas").style.display = "flex"; $("busca").style.display = ""; desenha(); }
 function desenha() {
+  $("tm").style.borderColor = aba === par[0] ? "#f0b35a" : ""; $("ta").style.borderColor = aba === par[1] ? "#f0b35a" : "";
   const f = $("busca").value.toLowerCase();
-  $("lista").replaceChildren(...NIVEIS.flatMap(([nivel, magias]) => {
+  $("lista").replaceChildren(...aba.flatMap(([nivel, magias]) => {
     const vis = magias.filter(s => s.nome.toLowerCase().includes(f)); if (!vis.length) return [];
     const h = document.createElement("h3"); h.textContent = nivel;
     return [h, ...vis.map(s => {
@@ -22,5 +26,6 @@ function desenha() {
     })];
   }));
 }
-OBR.onReady(() => { $("busca").oninput = desenha; $("x").onclick = fecha; desenha(); });
+OBR.onReady(() => { $("busca").oninput = desenha; $("x").onclick = fecha; $("tm").onclick = () => { aba = par[0]; desenha(); }; $("ta").onclick = () => { aba = par[1]; desenha(); };
+  $("dd").onclick = () => sistema([NIVEIS, ARMAS], "✨ Magias"); $("op").onclick = () => sistema([RITUAIS, ARMAS_OP], "🕯️ Rituais"); desenha(); });
 </script>

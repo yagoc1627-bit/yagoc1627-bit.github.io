@@ -1,0 +1,51 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;padding:12px;background:#171426;color:#eeeaf8;font:14px system-ui,sans-serif}h3{margin:0 0 8px;font-family:Georgia,serif}
+input,button{box-sizing:border-box;width:100%;background:#262139;color:inherit;border:1px solid #3b3457;border-radius:8px;padding:9px;font:inherit;margin-top:6px}
+label{display:flex;gap:8px;align-items:center;margin-top:8px}label span{flex:1}select{background:#262139;color:inherit;border-radius:6px;padding:4px}
+.ok{background:#f0b35a;color:#1d1408;font-weight:700}</style>
+<h3 id="t"></h3>Dados (pode mudar)<input id="dados"><button id="rolar">🎲 Rolar</button>Total<input id="total" type="number" min="0" inputmode="numeric">
+<div id="alvos"></div><button class="ok" id="aplicar">Aplicar</button><div id="aviso" role="status" aria-live="polite"></div><button id="x">Fechar sem aplicar</button>
+<script type="module">
+import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
+import { applyHPUpdate } from "./hp-security.js";
+const $ = id => document.getElementById(id), p = JSON.parse(new URLSearchParams(location.search).get("p"));
+const cura = p.dados.startsWith("+");
+const rola = f => f.replace(/\s/g, "").replace(/^\+/, "").split("+").reduce((s, x) => {
+  const m = x.match(/^(\d*)d(\d+)$/i); if (!m) return s + (+x || 0);
+  for (let i = 0; i < Math.min(+m[1] || 1, 100); i++) s += 1 + Math.floor(Math.random() * +m[2]); return s; }, 0);
+$("t").textContent = (cura ? "Cura: " : "Dano: ") + p.nome; $("dados").value = p.dados.replace(/^\+/, "");
+$("rolar").onclick = () => $("total").value = rola($("dados").value);
+$("rolar").onclick();
+OBR.onReady(async () => {
+  const fecha = () => OBR.popover.close("efeitos-animados/dano");
+  const gm = await OBR.player.getRole() === "GM";
+  if (!gm) {
+    $("aplicar").disabled = true;
+    $("aviso").textContent = "Só o mestre pode aplicar HP; passe o resultado a ele.";
+  }
+  const itens = p.alvos.length ? await OBR.scene.items.getItems(p.alvos) : [];
+  for (const i of itens) {
+    const l = document.createElement("label"), s = document.createElement("span"), m = document.createElement("select");
+    s.textContent = i.text?.plainText || i.name; m.dataset.id = i.id;
+    for (const [v, n] of [["1", "Tudo"], [".5", "Metade"], ["0", "Nada"]]) m.add(new Option(n, v));
+    l.append(s, m); $("alvos").append(l);
+  }
+  if (!itens.length) $("alvos").textContent = "Nenhum alvo com vida configurada no HP Dinâmico.";
+  $("x").onclick = fecha;
+  $("aplicar").onclick = async () => {
+    if (await OBR.player.getRole() !== "GM") {
+      $("aviso").textContent = "Só o mestre pode aplicar HP; passe o resultado a ele."; return;
+    }
+    const n = Math.floor(+$("total").value);
+    if (!Number.isSafeInteger(n) || n < 0 || n > 10000) {
+      $("aviso").textContent = "Informe um total inteiro entre 0 e 10.000."; return;
+    }
+    const lista = [...document.querySelectorAll("select")]
+      .map(m => ({ id: m.dataset.id, n: Math.floor(n * Number(m.value)) })).filter(a => a.n > 0);
+    if (!lista.length) { $("aviso").textContent = "Nenhum alvo recebeu um valor válido."; return; }
+    const ok = await applyHPUpdate(OBR, { lista, cura, el: p.el });
+    if (!ok) { $("aviso").textContent = "Atualização recusada: confira os alvos e os dados de HP."; return; }
+    await fecha();
+  };
+});
+</script>

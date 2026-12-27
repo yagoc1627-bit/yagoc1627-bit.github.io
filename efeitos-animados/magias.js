@@ -8,4 +8,27 @@ export const NIVEIS = [
 ["5º nível","Cone de Frio|C|g|18;Nuvem Mortal|Z|v|36|6;Coluna de Chamas|E|f|18|3;Curar Ferimentos em Massa|H|c|18|9;Teletransporte por Círculo|T|o|999;Muralha de Energia|Z|o|36|3;Praga de Insetos|Z|z|90|6;Reviver os Mortos|H|s|1.5;Imobilizar Monstro|H|p|27"],
 ["6º a 9º nível","Corrente de Relâmpagos|B|r|45;Desintegrar|B|z|18;Raio Solar|B|s|18;Cura Completa|H|c|18;Teletransporte|T|o|999;Dedo da Morte|B|n|18;Bola de Fogo Controlável|P|f|45|6;Explosão Solar|E|s|45|18;Chuva de Meteoros|E|f|999|12;Parar o Tempo|S|o|0|9;Palavra de Poder Matar|H|n|18;Desejo|S|s|0|9"]
 ].map(([nivel, l]) => [nivel, l.split(";").map(x => { const [nome,tipo,el,m,raio=1.5] = x.split("|"); return { nome, tipo, el, m:+m, raio:+raio }; })]);
-export const LISTA = NIVEIS.flatMap(n => n[1]);
+const ler = l => l.map(([nivel, t]) => [nivel, t.split(";").map(x => { const [nome,tipo,el,m,raio=1.5] = x.split("|"); return { nome, tipo, el, m:+m, raio:+raio }; })]);
+export const ARMAS = ler([
+["Corte","Espada longa|G|w|1.5;Espada curta|G|w|1.5;Montante|G|w|1.5;Cimitarra|G|w|1.5;Machado de batalha|G|w|1.5;Machado grande|G|w|1.5;Machadinha|G|w|1.5;Alabarda|G|w|3;Glaive|G|w|3;Chicote|G|d|3"],
+["Estocada","Adaga|F|w|1.5;Rapieira|F|w|1.5;Lança|F|w|1.5;Tridente|F|w|1.5;Lança longa (pique)|F|w|3"],
+["Impacto","Maça|I|d|1.5;Martelo de guerra|I|d|1.5;Malho|I|d|1.5;Mangual|I|d|1.5;Clava|I|d|1.5;Bordão|I|d|1.5;Desarmado|I|d|1.5"],
+["À distância","Arco curto|D|w|24;Arco longo|D|w|45;Besta leve|D|w|24;Besta pesada|D|w|30;Besta de mão|D|w|9;Funda|D|d|9;Azagaia|D|w|9;Dardo|D|w|6;Adaga arremessada|D|w|6;Machadinha arremessada|D|w|6"]
+]);
+export const RITUAIS = ler([
+["Sangue","Capturar o Coração|H|q|9|1.5;Invólucro de Carne|H|q|36|1.5;Purgatório|Z|q|9|6;Arma Atroz|H|q|1.5|1.5;Descarnar|H|q|1.5|1.5;Fortalecimento Sensorial|S|q|0|1.5;Hemofagia|H|q|1.5|1.5;Transfusão Vital|H|q|1.5|1.5;Vomitar Pestes|Z|q|18|4.5;Armadura de Sangue|S|q|0|1.5;Corpo Adaptado|H|q|1.5|1.5;Distorcer Aparência|S|q|0|1.5;Ferver Sangue|E|q|9|1.5;Físico Aprimorado|H|q|1.5|1.5;Forma Monstruosa|S|q|0|1.5;Ódio Incontrolável|H|q|1.5|1.5;Vínculo de Sangue|H|q|1.5|1.5"],
+["Morte","Âncora Temporal|H|k|9|1.5;Desacelerar|E|k|9|3;Convocar o Algoz|E|k|36|3;Tentáculos de Lodo|Z|k|18|4.5;Zerar Entropia|H|k|18|1.5;Cicatrização|H|k|1.5|1.5;Decadência|H|k|1.5|1.5;Definhar|B|k|9|1.5;Espirais da Perdição|E|k|9|1.5"],
+["Conhecimento","Aprimoramento Mental|H|j|1.5|1.5;Contato Paranormal|S|j|0|1.5;Detecção de Ameaças|H|j|1.5|1.5;Enfeitiçar|H|j|9|1.5;Localização|S|j|0|9;Perturbação|H|j|9|1.5;Possessão|H|j|36|1.5;Alterar Memória|H|j|1.5|1.5;Controle Mental|H|j|18|1.5;Esconder dos Olhos|H|j|9|1.5;Ligação Telepática|H|j|1.5|1.5;Mergulho Mental|H|j|1.5|1.5;Ouvir os Sussurros|S|j|0|1.5;Terceiro Olho|S|j|0|1.5;Vidência|H|j|9|1.5;Visão da Verdade|S|j|0|1.5"],
+["Energia","Amaldiçoar Tecnologia|H|e|1.5|1.5;Alterar Destino|S|e|0|1.5;Convocação Instantânea|E|e|36|1.5;Transfigurar Água|Z|e|36|6;Transfigurar Terra|Z|e|36|6;Chamas do Caos|P|e|9|1.5;Coincidência Forçada|H|e|9|1.5;Contenção Fantasmagórica|Z|e|18|3;Criar Ilusão|Z|e|18|1.5;Deflagração de Energia|S|e|0|9;Dissonância Acústica|E|e|18|6;Eletrocussão|B|e|9|1.5;Embaralhar|S|e|0|1.5;Polarização Caótica|E|e|9|1.5;Salto Fantasma|T|e|18|1.5;Sopro do Caos|C|e|9|1.5;Tela de Ruído|S|e|0|1.5;Teletransporte|T|e|36|1.5"],
+["Morte avançada","Distorção Temporal|S|k|0|1.5;Eco Espiral|E|k|9|1.5;Fim Inevitável|E|k|90|6;Impacto|E|k|9|1.5;Consumir Manancial|S|k|0|1.5;Miasma|Z|k|18|6;Nuvem de Cinzas|Z|k|9|6;Paradoxo|E|k|18|6;Poeira da Podridão|Z|k|18|6;Velocidade Mortal|H|k|9|1.5"],
+["Medo","Canalizar o Medo|H|h|1.5|1.5;Cinerária|Z|h|9|6;Compreensão Paranormal|H|h|9|1.5;Lâmina do Medo|G|h|1.5|1.5;Medo Tangível|S|h|0|1.5;Presença do Medo|S|h|0|9;Proteção contra Rituais|H|h|9|1.5;Conhecendo o Medo|H|h|1.5|1.5;Neutralizar Ritual|E|h|18|1.5;Rejeitar Névoa|E|h|9|6"],
+]);
+export const ARMAS_OP = ler([
+["Armas de fogo","Pistola|R|y|9|1;Revólver|R|y|9|1;Submetralhadora|R|y|9|5;Fuzil de caça|R|y|18|1;Fuzil de assalto|R|y|18|3;Fuzil de precisão|R|y|36|1;Metralhadora|R|y|18|8;Espingarda|K|y|9|7"],
+["Armas pesadas","Bazuca|X|f|18|4.5;Lança-chamas|C|f|9"],
+["Corte","Faca|G|w|1.5;Machete|G|w|1.5;Machadinha|G|w|1.5;Espada|G|w|1.5;Machado|G|w|1.5;Acha|G|w|1.5;Gadanho|G|w|1.5;Katana|G|w|1.5;Montante|G|w|1.5;Moto-serra|G|y|1.5"],
+["Estocada","Punhal|F|w|1.5;Lança|F|w|1.5;Florete|F|w|1.5"],
+["Impacto","Coronhada|I|d|1.5;Martelo|I|d|1.5;Marreta|I|d|1.5;Bastão|I|d|1.5;Nunchaku|I|d|1.5;Corrente|I|d|1.5;Cajado|I|d|1.5"],
+["Disparo","Arco|D|w|18;Arco composto|D|w|18;Besta|D|w|18;Balestra|D|w|18"]
+]);
+export const LISTA = [...NIVEIS, ...ARMAS, ...RITUAIS, ...ARMAS_OP].flatMap(n => n[1]);
