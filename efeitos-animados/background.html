@@ -2,6 +2,7 @@
 import OBR, { buildEffect } from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
 import { FX, KEY } from "./effects.js";
 import "./extras.js";
+import "./magia-bg.js";
 let fila = Promise.resolve();
 const sync = () => fila = fila.then(run).catch(console.error);
 async function run() {

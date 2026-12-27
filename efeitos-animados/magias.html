@@ -1,0 +1,26 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;padding:12px;background:#171426;color:#eeeaf8;font:14px system-ui,sans-serif}
+h2,h3{font-family:Georgia,serif;margin:10px 0 6px}h3{font-size:14px;color:#f0b35a}
+input,button{width:100%;box-sizing:border-box;background:#262139;color:inherit;border:1px solid #3b3457;border-radius:8px;padding:9px;font:inherit;margin-bottom:4px;text-align:left}
+small{float:right;opacity:.6}</style>
+<button id="x">✕ Fechar</button><h2>D&amp;D</h2><input id="busca" placeholder="Buscar magia"><div id="lista"></div>
+<script type="module">
+import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
+import { NIVEIS, LISTA } from "./magias.js";
+const token = new URLSearchParams(location.search).get("token"), $ = id => document.getElementById(id);
+const fecha = () => OBR.popover.close("efeitos-animados/magias");
+function desenha() {
+  const f = $("busca").value.toLowerCase();
+  $("lista").replaceChildren(...NIVEIS.flatMap(([nivel, magias]) => {
+    const vis = magias.filter(s => s.nome.toLowerCase().includes(f)); if (!vis.length) return [];
+    const h = document.createElement("h3"); h.textContent = nivel;
+    return [h, ...vis.map(s => {
+      const b = document.createElement("button"), m = document.createElement("small");
+      b.textContent = s.nome; m.textContent = s.tipo === "S" ? "em você" : s.m >= 500 ? "longo" : s.m + " m"; b.append(m);
+      b.onclick = async () => { await OBR.broadcast.sendMessage("efeitos-animados/escolha", { i: LISTA.indexOf(s), token }, { destination: "LOCAL" }); await fecha(); };
+      return b;
+    })];
+  }));
+}
+OBR.onReady(() => { $("busca").oninput = desenha; $("x").onclick = fecha; desenha(); });
+</script>
