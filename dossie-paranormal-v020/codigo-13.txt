@@ -1,0 +1,17 @@
+de NEX 10%)",escolha([["","Sem trilha"],...Object.keys(TRILHAS[f.classe]).map(k=>[k,k])],f.trilha,v=>{f.trilha=v;g()})),
+  ...hab.map((h,n)=>el("div",{className:"l"},el("span",{textContent:`NEX ${[10,40,65,99][n]}%: ${h}${f.nex>=[10,40,65,99][n]?" (ativa)":""}`}),f.nex>=[10,40,65,99][n]?usar(h):"")),
+  el("h2",{textContent:"Poderes"}),...pod.map(p=>el("div",{className:"l"},el("span",{textContent:p+(pag(f.classe+":"+p)||pag(p))}),usar(p),el("button",{textContent:"Remover",onclick:()=>{f.poderes=pod.filter(x=>x!=p);g()}}))),
+  ...pod.map(nota),
+  el("h2",{textContent:"Rituais"}),pod.includes("Ritual Predileto")?el("label",{},"Ritual predileto (–1 PE)",escolha([["","Escolha"],...rit.map(x=>[x,x])],f.predileto,v=>{f.predileto=v;g()})):"",
+  ...rit.map(nota),...rit.map(r=>{const[e,c]=RITUAIS[r],custo=CUSTO[c]-(f.predileto==r?1:0),pe=f.atual.PE??c_pe();return el("div",{className:"l"},el("span",{textContent:`${r} (${e} ${c}º)${pag(r)}`}),
+   el("button",{textContent:`Conjurar ${custo} PE`,onclick:()=>{if(custo>niv+(ativas.includes("Presença Poderosa")?f.PRE:0)||custo>pe)return OBR.isAvailable&&OBR.notification.show(custo>pe?"PE insuficientes.":"Custo acima do limite de PE por turno.","WARNING");f.atual.PE=pe-custo;registrar({quem,titulo:"conjurou "+r,total:custo+" PE",dados:[]});g()}}),
+   el("button",{textContent:"Remover",onclick:()=>{f.rituais=rit.filter(x=>x!=r);g()}}))}),
+  el("h2",{textContent:"Ataques"}),el("label",{},"Proteção",escolha([["","Nenhuma"],["Leve","Leve (+5 Defesa)"],["Pesada","Pesada (+10 Defesa)"]],f.prot,v=>{f.prot=v;g()})),
+  ...(f.classe=="Combatente"?[el("div",{className:"sub"},el("span",{textContent:`Ataque Especial (até ${1+passos}× +5): ataque +${especial[f.id]?.a??0}, dano +${especial[f.id]?.d??0}`}),
+   ...[["a","+5 no ataque"],["d","+5 no dano"]].map(([k,r])=>el("button",{textContent:r,onclick:()=>{const e=especial[f.id]??={a:0,d:0},n=(e.a+e.d)/5;if(n>passos||!gasta(n?1:2,n+2))return;e[k]+=5;g();tela()}})))]:[]),
+  ...armas,campo("Uma arma por linha: nome; dados; c ou d",f,"armas","area",g),
+  el("h2",{textContent:"Perícias"}),...ESC.map((o,n)=>el("label",{},"Perícia de classe",escolha(o.map(p=>[p,p]),fixas[n],v=>{f.esc=[...fixas];f.esc[n]=v;g()}))),el("p",{textContent:`Treinadas: ${PER.filter(([p])=>bonus(p)).length}/${vagas} · Aumentos de grau: ${PER.reduce((t,[p])=>t+Math.max(0,bonus(p)/5-1),0)}/${graus}`}),
+  ...(f.classe=="Especialista"?[0,1].map(k=>el("label",{},`Perito ${k+1}`,escolha([["","Escolha"],...PER.filter(([p])=>bonus(p)&&p!="Luta"&&p!="Pontaria").map(([p])=>[p,p])],f.perito?.[k],v=>{(f.perito??=["",""])[k]=v;g()}))):[]),
+  ...PER.map(([p,a])=>el("div",{className:"l"},el("span",{textContent:`${p} (${a})${extraPer(p)?" +"+extraPer(p):""}`}),
+   escolha([[0,"Destreinado"],[5,"Treinado"],[10,"Veterano"],[15,"Expert"]],bonus(p),v=>{const novo={...f.treino,[p]:+v},val=x=>Math.max(novo[x]??0,per.includes(x)||fixas.includes(x)?5:0),todas=PER.map(x=>val(x[0])),sobe=+v>bonus(p);
+    const erro=!sobe?"":+v==10&&f.nex<35?"Veterano exige NEX 35%.":+v==15&&f.nex<70?"Expert exige NEX 70%.":todas.filter(x=>x>=5).length>vagas?`Limite de ${vagas} perícias treinadas.`:todas.reduce((t,x)=>t+Math.max(0,x/5-1),0)>graus?`Li
