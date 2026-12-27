@@ -1,0 +1,47 @@
+l)return[el("p",{textContent:"Nenhuma ficha ainda. Crie a primeira."}),nova,antigas];
+ const f=structuredClone(todas[sel]),g=()=>gravar(f),niv=f.nex>=99?20:f.nex/5,c=CLASSE[f.classe],[per,poder]=ORIGENS[f.origem]??[[],""];
+ const pod=f.poderes??[],rit=f.rituais??[],hab=TRILHAS[f.classe][f.trilha]??[],ativas=hab.filter((_,n)=>f.nex>=[10,40,65,99][n]);
+ const cond=f.cond??[],pen=a=>cond.reduce((t,c)=>t+(EFEITOS[c][0].includes(a)?EFEITOS[c][1]:0),0),defPen=cond.reduce((t,c)=>t+EFEITOS[c][2],0);
+ const passos=[25,55,85].filter(x=>f.nex>=x).length;
+ const vagas={Combatente:3,Especialista:7,Ocultista:5}[f.classe]+f.INT+per.length+(pod.includes("Treinamento em Perícia")?2:0);
+ const graus=((f.nex>=35)+(f.nex>=70))*({Combatente:1,Especialista:5,Ocultista:3}[f.classe]+f.INT);
+ const gasta=(custo,total=custo)=>{const pe=f.atual.PE??c_pe();if(custo>pe||total>niv){OBR.isAvailable&&OBR.notification.show(custo>pe?"PE insuficientes.":"Acima do limite de PE por turno.","WARNING");return false}f.atual.PE=pe-custo;if(RDADO[r]){const[, base,mais]=RDADO[r].match(/^(\d+d\d+)(?:\+(\d+))?/),t=(+mais||0)+(pod.includes("Ritual Potente")?f.INT:0);rolar(base+(t>0?"+"+t:""),r)}return true};
+ const usar=h=>{const u=USO[h];return u?el("button",{textContent:`Usar ${u[0]} PE`,onclick:()=>{if(!gasta(u[0]))return;registrar({quem,titulo:"usou "+h,total:u[0]+" PE",dados:[]});if(u[1])rolar(u[1],h);g()}}):""};
+ const bonus=p=>Math.max(f.treino[p]??0,per.includes(p)?5:0),extraPer=p=>(p=="Iniciativa"&&ativas.includes("Iniciativa Aprimorada")?5:0)+(p=="Tecnologia"&&pod.includes("Hacker")?5:0)+(p=="Vontade"&&ativas.includes("Mente Sã")?5:0)+((p=="Atletismo"||p=="Crime")&&ativas.includes("Gatuno")?5:0);
+ const rec=Object.entries(c).map(([k,[base,gn,a]])=>{const x=a?f[a]:0,max=base+x+(niv-1)*(gn+x)-(k=="SAN"?gn*pod.filter(p=>PARANORMAIS.some(y=>y[0]==p)).length:0)+(k=="PV"?(f.origem=="Desgarrado"?5:0)+(ativas.includes("Casca Grossa")?niv:0):0),at=f.atual[k]??max;
+  return el("label",{className:"vital "+k+(at<=max/2?" alerta":"")},`${k} ${at}/${max}`,el("meter",{min:0,max,value:at}),el("input",{type:"number",value:at,onchange:e=>{f.atual[k]=+e.target.value;g()}}))});
+ // armas: nome; dados; c (corpo a corpo) ou d (disparo)
+ const armas=(f.armas||"").split("\n").filter(Boolean).map(l=>{const[n,d="",t="c",cr=CRIT[n]??"20"]=l.split(";").map(x=>x.trim()),corpo=t!="d",p=corpo?"Luta":"Pontaria";
+  const extra=(corpo?f.FOR:0)+(f.origem=="Lutador"&&corpo?1:0)+(f.origem=="Militar"&&!corpo?1:0)+(ativas.includes("Mira de Elite")&&LONGAS.includes(n)?f.INT:0)+(pod.includes("Tiro Certeiro")&&DISPARO.includes(n)?f.AGI:0),m=d.match(/^(\d*d\d+)([+-]\d+)?$/i),t2=m?(+m[2]||0)+extra:0;
+  return el("div",{className:"l"},el("span",{textContent:n}),el("button",{textContent:"Atacar",onclick:()=>{const[, m2]=cr.match(/x(\d)/)??[0,2],margem=(parseInt(cr)||20)-(corpo&&ativas.includes("Técnica Letal")?2:0),r=teste(f[corpo?"FOR":"AGI"]-(cond.includes("Combate Defensivo")?1:0),bonus(p)+pen(corpo?"FOR":"AGI")+(especial[f.id]?.a??0),n);if(especial[f.id])especial[f.id].a=0;if(r>=margem){criticos[f.id+n]=+m2;OBR.isAvailable&&OBR.notification.show("Acerto crítico!","SUCCESS")}else delete criticos[f.id+n]}}),el("button",{textContent:"Dano",onclick:()=>{const k=criticos[f.id+n]??1;delete criticos[f.id+n];let dd=m?m[1].replace(/^\d*/,q=>(+q||1)*k):d;if(corpo&&pod.includes("Golpe Pesado"))dd=dd.replace(/d(\d+)/,(x,y)=>"d"+(DADOS[DADOS.indexOf(+y)+1]??y));const tot=t2+(especial[f.id]?.d??0);if(especial[f.id])especial[f.id].d=0;rolar(m?dd+(tot?(tot>0?"+":"")+tot:""):d,n+(k>1?" (crítico)":" (dano)"))}}))});
+ const nota=k=>el("details",{},el("summary",{textContent:"Anotações: "+k}),el("textarea",{value:f.notas?.[k]??"",placeholder:"Resuma o efeito com suas palavras",onchange:e=>{(f.notas??={})[k]=e.target.value;g()}}));
+ const c_pe=()=>{const[base,gn,a]=c.PE;return base+f[a]+(niv-1)*(gn+f[a])};
+ const corpo=el("fieldset",{disabled:!editavel(f)},
+  /^https:/.test(f.foto)?el("img",{className:"retrato",src:f.foto,alt:f.nome}):arte(f.classe),
+  campo("Nome",f,"nome","text",g),campo("Retrato (link https de imagem)",f,"foto","text",g),
+  el("div",{className:"g"},el("label",{},"Classe",escolha(Object.keys(CLASSE).map(k=>[k,k]),f.classe,v=>{f.classe=v;g()})),
+   el("label",{},"NEX",escolha([...Array(19)].map((_,n)=>(n+1)*5).concat(99).map(n=>[n,n+"%"]),f.nex,v=>{f.nex=+v;g()}))),
+  el("label",{},"Origem",escolha(Object.keys(ORIGENS).map(k=>[k,k]),f.origem,v=>{f.origem=v;g()})),
+  el("p",{textContent:`Poder da origem: ${poder}. Perícias: ${per.join(" e ")||"duas à escolha do mestre"}.`}),
+  el("div",{className:"g"},...ATR.map(a=>campo(a,f,a,"number",g))),
+  (q=>ATR.reduce((t,a)=>t+f[a],0)>q||f.nex==5&&ATR.reduce((t,a)=>t+f[a],0)<q||ATR.some(a=>f[a]>(f.nex<20?3:5)))(9+[20,50,80,95].filter(x=>f.nex>=x).length)?el("p",{className:"aviso",textContent:`Atributos: a soma esperada neste NEX é ${9+[20,50,80,95].filter(x=>f.nex>=x).length} (máximo ${f.nex<20?3:5} cada).`}):"",
+  el("div",{className:"g"},...rec),
+  el("div",{className:"sub"},...Object.keys(EFEITOS).map(c=>el("button",{textContent:c,className:cond.includes(c)?"on":"",onclick:()=>{f.cond=cond.includes(c)?cond.filter(x=>x!=c):[...cond,c];g()}}))),
+  el("div",{className:"g"},...[["d","Dados extras (+/–)"],["v","Bônus extra (+/–)"]].map(([k,r])=>el("label",{},r,el("input",{type:"number",value:extra[k],onchange:e=>{extra[k]=+e.target.value||0}})))),
+  el("button",{textContent:"Rolar insanidade (1d20, p. 99)",onclick:()=>rolar("1d20","Efeito de insanidade")}),
+  campo("PV temporário",f,"temp","number",g),
+  ajuste(n=>{const max=pvMax(f),temp=f.temp||0;if(n>0){f.temp=Math.max(0,temp-n);f.atual.PV=(f.atual.PV??max)-Math.max(0,n-temp)}else f.atual.PV=Math.min(max,(f.atual.PV??max)-n);g()}),
+  vinculo(f,g,()=>{},false),
+  el("p",{textContent:`Defesa ${10+f.AGI+(f.origem=="Policial"?1:0)+defPen+(ativas.includes("Inquebrável")&&(f.atual.PV??pvMax(f))<=pvMax(f)/2?10:0)+({Leve:5,Pesada:10}[f.prot]??0)+(f.prot=="Pesada"&&pod.includes("Tanque de Guerra")?2:0)} · PE por turno ${niv} · Carga ${(q=>q>0?5*q:2)(f.FOR+(ativas.includes("Inventário Otimizado")?f.INT:0))} · DT de ritual ${10+niv+f.PRE+(ativas.includes("Rituais Eficientes")?5:0)}`}),
+  el("h2",{textContent:"Classe e trilha"}),
+  el("p",{textContent:"Habilidade de classe: "+HAB[f.classe]}),
+  el("label",{},"Trilha (a partir de NEX 10%)",escolha([["","Sem trilha"],...Object.keys(TRILHAS[f.classe]).map(k=>[k,k])],f.trilha,v=>{f.trilha=v;g()})),
+  ...hab.map((h,n)=>el("div",{className:"l"},el("span",{textContent:`NEX ${[10,40,65,99][n]}%: ${h}${f.nex>=[10,40,65,99][n]?" (ativa)":""}`}),f.nex>=[10,40,65,99][n]?usar(h):"")),
+  el("h2",{textContent:"Poderes"}),...pod.map(p=>el("div",{className:"l"},el("span",{textContent:p+(pag(f.classe+":"+p)||pag(p))}),usar(p),el("button",{textContent:"Remover",onclick:()=>{f.poderes=pod.filter(x=>x!=p);g()}}))),
+  ...pod.map(nota),
+  el("h2",{textContent:"Rituais"}),pod.includes("Ritual Predileto")?el("label",{},"Ritual predileto (–1 PE)",escolha([["","Escolha"],...rit.map(x=>[x,x])],f.predileto,v=>{f.predileto=v;g()})):"",
+  ...rit.map(nota),...rit.map(r=>{const[e,c]=RITUAIS[r],custo=CUSTO[c]-(f.predileto==r?1:0),pe=f.atual.PE??c_pe();return el("div",{className:"l"},el("span",{textContent:`${r} (${e} ${c}º)${pag(r)}`}),
+   el("button",{textContent:`Conjurar ${custo} PE`,onclick:()=>{if(custo>niv+(ativas.includes("Presença Poderosa")?f.PRE:0)||custo>pe)return OBR.isAvailable&&OBR.notification.show(custo>pe?"PE insuficientes.":"Custo acima do limite de PE por turno.","WARNING");f.atual.PE=pe-custo;registrar({quem,titulo:"conjurou "+r,total:custo+" PE",dados:[]});g()}}),
+   el("button",{textContent:"Remover",onclick:()=>{f.rituais=rit.filter(x=>x!=r);g()}}))}),
+  el("h2",{textContent:"Ataques"}),el("label",{},"Proteção",escolha([["","Nenhuma"],["Leve","Leve (+5 Defesa)"],["Pesada","Pesada (+10 Defesa)"]],f.prot,v=>{f.prot=v;g()})),
+  ...(f.classe=="Combatente"?[el("div",{className:"sub"},el("span",{textContent:`Ataque E
