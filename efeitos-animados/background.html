@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import OBR, { buildEffect } from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
+import { FX, KEY } from "./effects.js";
+import "./extras.js";
+let fila = Promise.resolve();
+const sync = () => fila = fila.then(run).catch(console.error);
+async function run() {
+  if (!(await OBR.scene.isReady())) return;
+  const areas = (await OBR.scene.items.getItems()).filter(i => i.metadata[KEY]);
+  const locais = await OBR.scene.local.getItems(i => i.metadata[KEY]);
+  const quero = new Map(areas.map(i => [i.id, JSON.stringify([i.metadata[KEY], i.scale, i.width, i.height])]));
+  const temos = new Set(), apagar = [];
+  for (const l of locais) {
+    if (quero.get(l.attachedTo) === l.metadata[KEY] && !temos.has(l.attachedTo)) temos.add(l.attachedTo);
+    else apagar.push(l.id);
+  }
+  if (apagar.length) await OBR.scene.local.deleteItems(apagar);
+  const novos = [];
+  for (const i of areas) {
+    if (temos.has(i.id)) continue;
+    const d = i.metadata[KEY];
+    const f = d && typeof d.fx === "string" && Object.hasOwn(FX, d.fx) ? FX[d.fx] : null;
+    if (!f || !Number.isInteger(d.v) || !f.vars[d.v] ||
+        !Number.isFinite(d.power) || d.power < 0.2 || d.power > 1.5 ||
+        !Number.isFinite(d.speed) || d.speed < 0.2 || d.speed > 2.5) continue;
+    const [, a, b, k = 0] = f.vars[d.v];
+    const v3 = ([x, y, z]) => ({ x, y, z });
+    novos.push(buildEffect().effectType("ATTACHMENT").attachedTo(i.id)
+      .position(i.position).rotation(i.rotation)
+      .layer(f.post ? "POST_PROCESS" : "ATTACHMENT").blendMode(f.blend || "SRC_OVER")
+      .locked(true).disableHit(true).sksl(f.sksl)
+      .uniforms([{name:"a",value:v3(a)},{name:"b",value:v3(b)},{name:"k",value:k},{name:"power",value:d.power},{name:"speed",value:d.speed}])
+      .metadata({ [KEY]: quero.get(i.id) }).build());
+  }
+  if (novos.length) await OBR.scene.local.addItems(novos);
+}
+OBR.onReady(() => { OBR.scene.items.onChange(sync); OBR.scene.onReadyChange(sync); sync(); });
+</script>
