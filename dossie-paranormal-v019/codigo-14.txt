@@ -1,0 +1,23 @@
+mite de ${graus} aumentos de grau.`:"";
+    if(erro){if(OBR.isAvailable)OBR.notification.show(erro,"WARNING");return tela()}
+    if(+v)f.treino[p]=+v;else delete f.treino[p];g()}),
+   el("button",{className:"valor",textContent:`+${bonus(p)+extraPer(p)} ⬢`,"ariaLabel":"Testar "+p,onclick:()=>teste(f[a],bonus(p)+extraPer(p)+pen(a)+(p=="Reflexos"&&cond.includes("Desprevenido")?-5:0),p)}),
+   f.classe!="Especialista"?"":(f.perito??[]).includes(p)?el("button",{textContent:`Perito ${2+passos} PE`,onclick:()=>{if(!gasta(2+passos))return;teste(f[a],bonus(p)+extraPer(p)+pen(a),p+" (Perito)",false,[6,8,10,12][passos]);g()}}):!bonus(p)?el("button",{textContent:"Eclético 2 PE",onclick:()=>{if(!gasta(2))return;teste(f[a],5+extraPer(p)+pen(a),p+" (Eclético)");g()}}):"")),
+  el("h2",{textContent:"Inventário"}),el("p",{textContent:`Espaços usados (itens do catálogo): ${[...(f.armas||"").split("\n"),...(f.inv||"").split("\n")].reduce((t,l)=>{const n=l.split(";")[0].trim();return t+(DUAS.includes(n)?2:ITENS.includes(n)||ARMAS.some(x=>x[0]==n)?1:0)},0)}`}),campo("Inventário, poderes e rituais",f,"inv","area",g),
+  el("button",{textContent:"Excluir ficha",onclick:e=>{if(e.target.textContent=="Confirmar")gravar(f,true);else e.target.textContent="Confirmar"}}));
+ const cols=el("div",{className:"cols"});let sec=el("section",{},el("h2",{textContent:"Agente"}));cols.append(sec);
+ for(const n of [...corpo.children]){if(n.tagName=="H2")cols.append(sec=el("section"));sec.append(n)}
+ const GRUPOS={Resumo:["Agente","Classe e trilha"],Combate:["Ataques"],Perícias:["Perícias"],Poderes:["Poderes","Rituais"],Inventário:["Inventário"]};
+ const menu=rodape(Object.keys(GRUPOS),parte,v=>parte=v);
+ for(const x of cols.children)x.hidden=!GRUPOS[parte].includes(x.querySelector("h2")?.textContent);
+ for(const x of cols.children)x.dataset.t=x.querySelector("h2")?.textContent;
+ const barra=([k,[base,gn,a]])=>{const x=a?f[a]:0,max=k=="PV"?pvMax(f):base+x+(niv-1)*(gn+x)-(k=="SAN"?gn*pod.filter(p=>PARANORMAIS.some(y=>y[0]==p)).length:0),at=f.atual[k]??max;return barraPM(k,at,max,v=>{f.atual[k]=Math.max(0,Math.min(max,v));g()},!editavel(f))};
+ const heroi=el("div",{className:"heroi"},/^https:/.test(f.foto)?el("img",{className:"retrato",src:f.foto,alt:""}):arte(f.classe),el("div",{},el("h3",{textContent:f.nome}),el("small",{textContent:`${f.classe} · NEX ${f.nex}% · ${f.origem??""}${f.trilha?" · "+f.trilha:""}`})),el("div",{className:"barras"},...Object.entries(c).map(barra)));
+ corpo.append(cols);
+ return[el("div",{className:"l"},escolha(ids.map(k=>[k,todas[k].nome]),sel,v=>{sel=v;tela()}),nova),antigas,el("div",{className:"folha"},heroi,corpo,menu)];
+},
+Cena(){
+ const gm=mestre||!pronto;
+ const linhas=cena.lista.map((p,i)=>{const nome=p.oculto&&!gm?"Ameaça":p.nome,meu=gm||fichas()[p.id]?.dono==eu;
+  const tipo=el("input",{placeholder:"Condição ou ritual","ariaLabel":"Nome do efeito"}),dur=el("input",{type:"number",min:1,value:1,"ariaLabel":"Rodadas"});tipo.setAttribute("list","efeitos");
+  return el("section",{className:i==cena.vez?"daVez":""},el("div",{className:"cab"},el("b",{textContent:p.ini}),(f=>/^https:/.test(f?.foto)?el("img",{src:f.foto,alt:""}):arte(f?.classe??(nome=="Ameaça"?"M
