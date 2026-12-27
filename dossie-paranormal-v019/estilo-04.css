@@ -1,0 +1,10 @@
+.rodape span{display:block;font-size:10px;color:#aaa}.rodape button{font-size:30px;width:64px;border-radius:14px}
+@media(max-width:560px){nav{justify-content:space-between;gap:2px;padding:8px 4px}nav button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:13px}.pg{padding:10px}}
+.faixa{display:flex;align-items:center;gap:14px;padding:14px;margin:4px 0 12px;border-radius:18px;background:repeating-linear-gradient(135deg,#ffffff06 0 8px,transparent 8px 16px),linear-gradient(110deg,#521823,#221c30);border:1px solid #6d3742}.faixa h3{margin:0;font-size:20px}.selo{width:62px;height:62px;flex:none;filter:drop-shadow(0 0 8px #0009)}.duplo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duplo button{padding:16px;border-radius:14px;background:#a5232e}
+.avatar{border-radius:50%;padding:14px;background:radial-gradient(circle,#4a1b26,#141118 70%);box-shadow:0 0 0 4px #7d1822,0 0 30px #a5232e66}.avatar svg{filter:drop-shadow(0 0 6px #000)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cab{display:flex;align-items:center;gap:10px;margin-bottom:6px}.cab b{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#111216;border:1px solid #6d3742;font-size:20px}.cab img{width:42px;height:42px;border-radius:50%;object-fit:cover}.cab .mini{width:42px;height:42px;margin:0}.cab span{flex:1;font:18px 'Special Elite',monospace}.cab em{font-style:normal;font-size:11px;font-weight:700;color:#1d1400;background:#ffcf5a;border-radius:99px;padding:3px 9px}
+.daVez{background:linear-gradient(135deg,#3d2a12,#1f1a22)!important;border:1px solid #ffcf5a!important;border-radius:16px;padding:12px!important;animation:pulso 1.8s ease-in-out infinite alternate}@keyframes pulso{to{box-shadow:0 0 22px #ffcf5a55}}
+main{animation:entra .18s ease-out}@keyframes entra{from{opacity:.4}}
+@media(max-width:560px){header{height:66px}header svg text:last-of-type{display:none}#fechar{top:14px}}
+@media(prefers-reduced-motion:reduce){.daVez,main{animation:none}}
