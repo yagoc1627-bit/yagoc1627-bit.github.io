@@ -36,7 +36,8 @@
 <input id="lk" placeholder="Cole o link da mesa"> <button id="ir">Entrar</button><div id="lm"></div></section>
 <section id="mesa" hidden><header id="capa"><h2 id="tm"></h2><p id="desc"></p></header>
 <div id="info-mesa"><span class="so"><b id="njog">0</b> jogadores</span><span><b id="nses">0</b> sessões</span><button id="copiar">Copiar convite</button></div><div id="link" hidden></div>
-<details class="so box" id="editar-mesa"><summary>✏️ Editar mesa</summary><form id="fm"><img class="foto" id="mp" alt="Banner"><label>Banner<input type="file" accept="image/*" data-p="mp" data-max="900"></label><input type="hidden" name="foto"><label>Nome<input name="nome" required></label><label>Descrição<textarea name="desc" rows="3" maxlength="400"></textarea></label><button>Salvar mesa</button></form></details>
+<details class="so box" id="editar-mesa"><summary>✏️ Editar mesa</summary><form id="fm"><img class="foto" id="mp" alt="Banner"><label>Banner<input type="file" accept="image/*" data-p="mp" data-max="900"></label><input type="hidden" name="foto"><label>Nome<input name="nome" required></label><label>Descrição<textarea name="desc" rows="3" maxlength="400"></textarea></label><label>Cor tema<input type="color" name="cor" value="#b3173a"></label><label>Música tema (link do YouTube ou de um .mp3)<input name="musica" placeholder="https://"></label><label>Ou envie um áudio (até 3 MB)<input type="file" accept="audio/*" id="arq-som"></label><button>Salvar mesa</button></form></details>
+<div id="som" class="box" hidden><button type="button" id="tocar">▶ Música tema</button><div id="yt"></div></div>
 <div id="abas"><button data-aba="geral">Mural</button><button data-aba="sess">Sessões</button><button data-aba="jog" class="so">Jogadores</button><button data-aba="elenco" class="so">Elenco</button><button data-aba="seg" class="so">Anotações</button></div>
 <div data-pane="geral"><h2>Mural da mesa</h2><div class="box" id="mural"></div>
 <div class="so"><textarea id="pub" rows="4" placeholder="Avisos que todos veem" aria-label="Avisos públicos"></textarea><button id="spub">Publicar aviso</button></div>
@@ -49,7 +50,7 @@
 <div id="kill"><label>Ameaça principal<select name="am"></select></label><label>Ameaça secundária<input name="am2"></label><div class="box" id="ai"></div>
 <label>Ação única 1<select name="ac1"></select></label><label>Ação única 2<select name="ac2"></select></label>
 <label>Apavoro<select name="apav"><option>Buh!<option>Mudando de Planos!<option>Sinto Cheiro de Sangue!<option>Sua Hora Chegou!</select></label>
-<label>Dados<input name="dados" type="number" min="0" value="3"></label><label>Pontos de Horror<input name="ph" type="number" min="0" value="1"></label><label>Testes de Susto<input name="sustos" type="number" min="0" value="1"></label></div>
+<div id="medA"></div><label>Dados<input name="dados" type="number" min="0" value="3"></label><label>Pontos de Horror<input name="ph" type="number" min="0" value="1"></label><label>Testes de Susto<input name="sustos" type="number" min="0" value="1"></label></div>
 <label>História<textarea name="txt" rows="4"></textarea></label><button>Guardar</button></form></div>
 <div data-pane="seg"><h2>Anotações secretas</h2><div id="cad"></div></div></section>
 
@@ -65,5 +66,6 @@
 <script src="biblioteca.js"></script>
 <script src="ferramentas.js"></script>
 <script src="cadernos.js"></script>
+<script src="tema.js"></script>
 <script src="app.js"></script>
 </body></html>

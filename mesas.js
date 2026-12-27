@@ -8,7 +8,7 @@ $('#tm').textContent=nome;$('#link').textContent='Link de convite:\n'+location.o
 campanha(id,dono===uid);
 if(dono!==uid)return;
 subs.push(db.collection(`mesas/${id}/fichas`).onSnapshot(q=>{$('#na').textContent='';q.forEach(jogador);$('#njog').textContent=new Set(q.docs.map(x=>x.data().uid)).size;if(!q.docs.length)card($('#na'),'Ninguém enviou ficha. Compartilhe o link de convite.')},fail),
-me.collection('elenco').where('mesa','==',id).onSnapshot(q=>{$('#le').textContent='';q.forEach(d=>{const x=d.data(),c=card($('#le'),x.tipo==='NPC'?`${x.nome} (NPC)\n${x.txt}`:`${x.nome}: ${x.am||''} ${x.am2||''}\nDados ${x.dados??'-'}, PH ${x.ph??'-'}, sustos ${x.sustos??'-'}\nAções: ${x.ac1||''}, ${x.ac2||''}\nApavoro: ${x.apav||''}\n${x.txt}`);foto(c,x.foto);
+me.collection('elenco').where('mesa','==',id).onSnapshot(q=>{$('#le').textContent='';q.forEach(d=>{const x=d.data(),c=card($('#le'),x.tipo==='NPC'?`${x.nome} (NPC)\n${x.txt}`:`${x.nome}: ${x.am||''} ${x.am2||''}\nAções: ${x.ac1||''}, ${x.ac2||''}\nApavoro: ${x.apav||''}\n${x.txt}`);foto(c,x.foto);if(x.tipo!=='NPC')c.append(doAssassino(x));
 btn(c,'Editar',()=>{limpar();g.eid.value=d.id;g.tipo.value=x.tipo;if(x.am)g.am.value=x.am;ai();for(const k of ['nome','am2','ac1','ac2','apav','dados','ph','sustos','txt','foto'])if(x[k]!=null)g[k].value=x[k];ver('gp',x.foto);g.scrollIntoView()});
 btn(c,'Excluir',e=>{const b=e.target;b.textContent==='Excluir'?b.textContent='Confirmar':d.ref.delete()})})},fail))}
 $('#criar').onclick=async()=>{const nome=$('#nm').value.trim();if(!nome)return;const r=db.collection('mesas').doc();await r.set({nome,dono:uid});$('#nm').value='';abrirMesa(r.id)};

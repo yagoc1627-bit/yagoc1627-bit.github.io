@@ -1,6 +1,6 @@
 // Painel inicial, campos personalizados e ferramentas
 function inicio(){for(const [id,lista_,abrir,vazio] of [['#rf',fichas.map(x=>({nome:x.d.nome,foto:x.d.foto,x})),o=>abrirFicha(o.x),'Crie seu primeiro personagem.'],['#rm',minhasMesas,o=>abrirMesa(o.id),'Você ainda não tem mesas.']]){const p=$(id);p.textContent=lista_.length?'':vazio;
-lista_.forEach(o=>{const b=document.createElement('button');b.className='capa';const i=new Image();i.src=o.foto?.startsWith('data:image/')?o.foto:SEM_FOTO;i.alt='';const t=document.createElement('span');t.textContent=o.nome;b.append(i,t);b.onclick=()=>abrir(o);p.append(b)})}}
+lista_.forEach(o=>{const b=document.createElement('button');b.className='capa';const i=new Image();i.src=valida(o.foto)?o.foto:SEM_FOTO;i.alt='';const t=document.createElement('span');t.textContent=o.nome;b.append(i,t);b.onclick=()=>abrir(o);p.append(b)})}}
 $('#atalho-novo').onclick=()=>$('#nova').click();
 // campos personalizados
 function extras(){try{return JSON.parse(f.extras.value||'[]')}catch{return[]}}
