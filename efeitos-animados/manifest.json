@@ -1,0 +1,16 @@
+{
+  "name": "Efeitos Animados",
+  "version": "1.1.0",
+  "manifest_version": 1,
+  "description": "Fogo, chuva, poeira, luzes, TV e VHS para suas cenas.",
+  "author": "Iago Cardoso",
+  "icon": "https://yagoc1627-bit.github.io/efeitos-animados/icon.svg",
+  "background_url": "https://yagoc1627-bit.github.io/efeitos-animados/background.html",
+  "action": {
+    "title": "Efeitos Animados",
+    "icon": "https://yagoc1627-bit.github.io/efeitos-animados/icon.svg",
+    "popover": "https://yagoc1627-bit.github.io/efeitos-animados/index.html",
+    "width": 340,
+    "height": 540
+  }
+}
