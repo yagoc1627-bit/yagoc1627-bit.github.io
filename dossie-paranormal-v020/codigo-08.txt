@@ -1,0 +1,20 @@
+String(36)+dado(999);salvar();entrar({id:c.uid,nome:c.nome,ini:d+(+x?.[2]||0),oculto:c.tipo!="NPC",token:c.token||""})}
+const faixa=(t,sub,ic)=>el("div",{className:"faixa"},arte(ic,"selo"),el("div",{},el("h3",{textContent:t}),el("small",{textContent:sub})));
+// componentes no estilo de aplicativo: barra com −/+, rodapé com setas e linhas recolhíveis
+let selC=0,pagC="Geral";
+function barraPM(rot,at,max,fn,travado){return el("div",{className:"pm "+rot},el("small",{textContent:rot}),el("div",{},el("button",{textContent:"−",disabled:travado,"ariaLabel":"Diminuir "+rot,onclick:()=>fn(at-1)}),el("b",{textContent:`${at}/${max}`}),el("button",{textContent:"+",disabled:travado,"ariaLabel":"Aumentar "+rot,onclick:()=>fn(at+1)})))}
+function rodape(nomes,atual,fn){const i=Math.max(0,nomes.indexOf(atual)),ir=d=>{fn(nomes[(i+d+nomes.length)%nomes.length]);tela()};return el("div",{className:"rodape"},el("button",{textContent:"‹","ariaLabel":"Anterior",onclick:()=>ir(-1)}),el("div",{},el("b",{textContent:nomes[i]}),el("span",{textContent:nomes.map((_,n)=>n==i?"●":"○").join(" ")})),el("button",{textContent:"›","ariaLabel":"Próximo",onclick:()=>ir(1)}))}
+const titulo=t=>el("h4",{textContent:t});
+// atributos, VD, deslocamento e presença das fichas do livro
+const LIVRO={"Zumbi de Sangue":[[2,2,0,1,1],10,"9 m","2d6 mental, DT 12, NEX 10%"],"Aberração de Carne":[[2,3,0,1,3],40,"9 m","3d6 mental, DT 15, NEX 15%"],"Zumbi de Sangue Bestial":[[3,3,0,1,3],80,"9 m","5d6 mental, DT 15, NEX 20%"],"Enpap-X":[[3,3,0,1,3],80,"12 m","10d6 mental, DT 20, NEX 45%"]};
+const PERLIVRO={"Zumbi de Sangue": "Iniciativa; 2d20+5\nPercepção; 1d20+10\nFortitude; 1d20+5\nReflexos; 2d20+5\nVontade; 1d20+5", "Aberração de Carne": "Iniciativa; 2d20\nPercepção; 1d20+5\nFortitude; 3d20+10\nReflexos; 2d20\nVontade; 1d20", "Zumbi de Sangue Bestial": "Iniciativa; 3d20+10\nPercepção; 1d20+5\nFortitude; 3d20+5\nReflexos; 3d20+5\nVontade; 1d20+5", "Enpap-X": "Iniciativa; 3d20+5\nPercepção; 2d20+10\nFortitude; 4d20+15\nReflexos; 3d20+10\nVontade; 2d20+10"};
+function completa(c){const nome=c.nome.split(" (")[0],l=LIVRO[nome],vd=c.nome.match(/VD (\d+)/)?.[1];ATR.forEach((a,i)=>c[a]??=l?.[0][i]??1);c.vd??=l?.[1]??vd??"";c.desl??=l?.[2]??"9 m";c.pres??=l?.[3]??"";c.tam??="";c.acoes??=`Agredir; ${c.atq}; ${c.dano}`;c.pericias||=PERLIVRO[nome]??"";return c}
+function fichaAmeaca(){
+ selC=Math.min(selC,db.criaturas.length-1);const c=completa(db.criaturas[selC]),g=()=>{salvar();tela()},nome=c.nome.split(" (")[0];
+ const linhas=t=>(t||"").split("\n").filter(Boolean).map(l=>l.split(";").map(x=>x.trim()));
+ const d20=(x,tit)=>{const m=String(x).match(/(\d+)d(?:20)?([+-]\d+)?/);if(m)teste(+m[1]-1,+m[2]||0,tit,true)};
+ const num=(rot,k)=>el("div",{className:"caixa"},el("input",{type:"number",value:c[k],"ariaLabel":rot,onchange:e=>{c[k]=+e.target.value;g()}}),el("small",{textContent:rot}));
+ const pags={
+  Geral:()=>[arte(ARTE[nome]?nome:c.elem,"avatar"),...(/^https:/.test(c.foto)?[el("img",{className:"retrato",src:c.foto,alt:""})]:[]),el("h3",{textContent:c.nome}),
+   vinculo(c,salvar,sincMonstro,true),el("button",{className:"linha",textContent:"⚔ Entrar na iniciativa",onclick:()=>iniciativaDe(c)}),
+   titulo("In
