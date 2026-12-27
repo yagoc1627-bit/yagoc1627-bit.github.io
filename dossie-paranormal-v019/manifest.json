@@ -1,0 +1,14 @@
+{
+  "name": "Dossiê Paranormal",
+  "version": "0.19.0",
+  "manifest_version": 1,
+  "description": "Fichas, dados 3D, ameaças e regras para jogar Ordem Paranormal RPG (projeto de fã).",
+  "action": {
+    "title": "Dossiê",
+    "icon": "https://yagoc1627-bit.github.io/dossie-paranormal-v019/icon.svg",
+    "popover": "https://yagoc1627-bit.github.io/dossie-paranormal-v019/abrir.html",
+    "width": 200,
+    "height": 60
+  },
+  "background_url": "https://yagoc1627-bit.github.io/dossie-paranormal-v019/background.html"
+}
