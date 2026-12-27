@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>
+body{margin:0;font:13px system-ui;color:#f3ead9;overflow:hidden;background:transparent}
+#b{display:flex;align-items:center;gap:6px;background:#141118f2;border:1px solid #a5232e;border-radius:0 0 18px 18px;padding:6px 10px;height:92px}
+#l{flex:1;display:flex;gap:6px;overflow-x:auto;scroll-behavior:smooth}.p{position:relative;min-width:74px;text-align:center;padding:6px 4px;border-radius:12px;background:#2b2731;opacity:.65}
+.p b{display:block;font-size:20px;position:relative}.p span{position:relative;display:block;max-width:80px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vez{opacity:1;background:#5a1620;box-shadow:0 0 0 2px #ffcf5a inset}.vez svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;opacity:.45;animation:g 3s linear infinite}@keyframes g{to{transform:rotate(360deg)}}
+button{background:#a5232e;border:0;color:#fff;border-radius:10px;font-size:22px;width:40px;height:52px;cursor:pointer}small{writing-mode:vertical-rl;color:#ffcf5a}
+</style><div id="b"></div><script type="module">
+import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
+import {passar} from "https://yagoc1627-bit.github.io/dossie-paranormal-v019/turnos.js";
+OBR.onReady(async()=>{
+ const gm=await OBR.player.getRole()=="GM";let c;
+ const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e};
+ const bt=(t,d)=>el("button",{textContent:t,ariaLabel:d>0?"Próximo turno":"Turno anterior",onclick:()=>OBR.room.setMetadata({"dossie/cena":passar(structuredClone(c),d)})});
+ function ver(m){c=m["dossie/cena"];if(!c)return;
+  const itens=c.lista.map((p,i)=>{const d=el("div",{className:"p"+(i==c.vez?" vez":"")});if(i==c.vez)d.innerHTML='<svg viewBox="0 0 100 100" fill="#c02e3a" stroke="#ffd9a0" stroke-width="3"><path d="M50 3l41 24v46L50 97 9 73V27z"/><path fill="none" d="M50 20l26 45H24zM50 3v17M91 27L50 20 9 27M91 73L76 65 50 97 24 65 9 73"/></svg>';
+   d.append(el("b",{textContent:p.ini}),el("span",{textContent:p.oculto&&!gm?"Ameaça":p.nome}));return d});
+  b.replaceChildren(el("small",{textContent:"Rodada "+c.rodada}),gm?bt("‹",-1):"",el("div",{id:"l"},...itens),gm?bt("›",1):"");
+  b.querySelector(".vez")?.scrollIntoView({inline:"center",block:"nearest"})}
+ OBR.room.onMetadataChange(ver);ver(await OBR.room.getMetadata());
+});
+</script>
