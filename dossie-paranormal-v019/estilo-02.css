@@ -1,0 +1,18 @@
+
+.aviso{background:#4a3310;border-left:4px solid #e0a52e;padding:8px;border-radius:6px}
+header{height:84px}.pg{max-width:1100px;margin:auto}.arte svg,.mini svg{width:100%;height:100%;display:block}
+.cols{columns:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px;align-items:start}.cols>section,.cols>details{margin:0}[hidden]{display:none!important}
+section[data-t="Perícias"]{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:4px 18px;align-content:start}section[data-t="Perícias"]>h2,section[data-t="Perícias"]>p{grid-column:1/-1}.l select{width:135px}
+.heroi{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #6b3540;background:linear-gradient(120deg,#3a1a24,#1d1723 60%)}
+.heroi .arte,.heroi .retrato{width:68px;height:68px;margin:0}.heroi h3{font-size:20px;margin:0}.barras{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1 1 300px}
+.galeria article{display:flex;flex-direction:column}.galeria article button{margin-top:auto}
+/* acabamento */
+body{background:radial-gradient(ellipse at 15% 0,#3b1822 0,transparent 45%),radial-gradient(ellipse at 90% 100%,#1d1840 0,transparent 45%),#0d0a11 fixed;font-family:'Inter',system-ui}
+header{height:104px}header::after{content:"CONFIDENCIAL";position:absolute;right:120px;top:30px;transform:rotate(-9deg);border:3px double #e0636b;color:#e0636b;padding:4px 12px;font:18px 'Special Elite',monospace;opacity:.85}@media(max-width:700px){header::after{display:none}}
+nav{background:#130e17ee;backdrop-filter:blur(8px);justify-content:center;padding-bottom:8px}nav button{max-width:220px;border-radius:999px;border-color:transparent;background:transparent}nav .on{background:linear-gradient(135deg,#c02e3a,#7d1822);box-shadow:0 4px 14px #a5232e66}
+button,input,select,textarea{border-color:#4d3b50;transition:.15s}button{background:linear-gradient(#352a3d,#251d2c);font-weight:600}button:hover:not(:disabled){background:linear-gradient(135deg,#c02e3a,#7d1822);transform:translateY(-1px)}input,select,textarea{background:#120e17}:focus-visible{outline:2px solid #ff8a80;outline-offset:2px}
+section,.cols>details{background:linear-gradient(160deg,#221a2a,#17121d);border:1px solid #3d2e43;border-radius:16px;padding:16px;position:relative;overflow:hidden}
+section::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#d3434e,#7a52c7,transparent)}
+h2{font-size:19px;color:#ffd9d2;border:0;letter-spacing:.04em;display:flex;align-items:center;gap:10px}h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#7a3f49,transparent)}
+.l{padding:3px 6px;border-radius:8px}.cols .l:hover{background:#ffffff0a}.g input{text-align:center;font:700 20px 'Special Elite',monospace}
+.heroi{box-shadow:0 10px 30px #0008;padding:16px 18px}meter{height:16px}article{border-radius:16px;background:linear-gradient(#261d2e,#15101b);transition:.2s}
