@@ -1,0 +1,56 @@
+special (até ${1+passos}× +5): ataque +${especial[f.id]?.a??0}, dano +${especial[f.id]?.d??0}`}),
+   ...[["a","+5 no ataque"],["d","+5 no dano"]].map(([k,r])=>el("button",{textContent:r,onclick:()=>{const e=especial[f.id]??={a:0,d:0},n=(e.a+e.d)/5;if(n>passos||!gasta(n?1:2,n+2))return;e[k]+=5;g();tela()}})))]:[]),
+  ...armas,campo("Uma arma por linha: nome; dados; c ou d",f,"armas","area",g),
+  el("h2",{textContent:"Perícias"}),el("p",{textContent:`Treinadas: ${PER.filter(([p])=>bonus(p)).length}/${vagas} · Aumentos de grau: ${PER.reduce((t,[p])=>t+Math.max(0,bonus(p)/5-1),0)}/${graus}`}),
+  ...(f.classe=="Especialista"?[0,1].map(k=>el("label",{},`Perito ${k+1}`,escolha([["","Escolha"],...PER.filter(([p])=>bonus(p)&&p!="Luta"&&p!="Pontaria").map(([p])=>[p,p])],f.perito?.[k],v=>{(f.perito??=["",""])[k]=v;g()}))):[]),
+  ...PER.map(([p,a])=>el("div",{className:"l"},el("span",{textContent:`${p} (${a})${extraPer(p)?" +"+extraPer(p):""}`}),
+   escolha([[0,"Destreinado"],[5,"Treinado"],[10,"Veterano"],[15,"Expert"]],bonus(p),v=>{const novo={...f.treino,[p]:+v},val=x=>Math.max(novo[x]??0,per.includes(x)?5:0),todas=PER.map(x=>val(x[0])),sobe=+v>bonus(p);
+    const erro=!sobe?"":+v==10&&f.nex<35?"Veterano exige NEX 35%.":+v==15&&f.nex<70?"Expert exige NEX 70%.":todas.filter(x=>x>=5).length>vagas?`Limite de ${vagas} perícias treinadas.`:todas.reduce((t,x)=>t+Math.max(0,x/5-1),0)>graus?`Limite de ${graus} aumentos de grau.`:"";
+    if(erro){if(OBR.isAvailable)OBR.notification.show(erro,"WARNING");return tela()}
+    if(+v)f.treino[p]=+v;else delete f.treino[p];g()}),
+   el("button",{textContent:"Testar",onclick:()=>teste(f[a],bonus(p)+extraPer(p)+pen(a)+(p=="Reflexos"&&cond.includes("Desprevenido")?-5:0),p)}),
+   f.classe!="Especialista"?"":(f.perito??[]).includes(p)?el("button",{textContent:`Perito ${2+passos} PE`,onclick:()=>{if(!gasta(2+passos))return;teste(f[a],bonus(p)+extraPer(p)+pen(a)+dado([6,8,10,12][passos]),p+" (Perito)");g()}}):!bonus(p)?el("button",{textContent:"Eclético 2 PE",onclick:()=>{if(!gasta(2))return;teste(f[a],5+extraPer(p)+pen(a),p+" (Eclético)");g()}}):"")),
+  el("h2",{textContent:"Inventário"}),el("p",{textContent:`Espaços usados (itens do catálogo): ${[...(f.armas||"").split("\n"),...(f.inv||"").split("\n")].reduce((t,l)=>{const n=l.split(";")[0].trim();return t+(DUAS.includes(n)?2:ITENS.includes(n)||ARMAS.some(x=>x[0]==n)?1:0)},0)}`}),campo("Inventário, poderes e rituais",f,"inv","area",g),
+  el("button",{textContent:"Excluir ficha",onclick:e=>{if(e.target.textContent=="Confirmar")gravar(f,true);else e.target.textContent="Confirmar"}}));
+ const cols=el("div",{className:"cols"});let sec=el("section",{},el("h2",{textContent:"Agente"}));cols.append(sec);
+ for(const n of [...corpo.children]){if(n.tagName=="H2")cols.append(sec=el("section"));sec.append(n)}
+ const GRUPOS={Resumo:["Agente","Classe e trilha"],Combate:["Ataques"],Perícias:["Perícias"],Poderes:["Poderes","Rituais"],Inventário:["Inventário"]};
+ const menu=el("div",{className:"sub"},...Object.keys(GRUPOS).map(k=>el("button",{textContent:k,className:k==parte?"on":"",onclick:()=>{parte=k;tela()}})));
+ for(const x of cols.children)x.hidden=!GRUPOS[parte].includes(x.querySelector("h2")?.textContent);
+ for(const x of cols.children)x.dataset.t=x.querySelector("h2")?.textContent;
+ const barra=([k,[base,gn,a]])=>{const x=a?f[a]:0,max=k=="PV"?pvMax(f):base+x+(niv-1)*(gn+x)-(k=="SAN"?gn*pod.filter(p=>PARANORMAIS.some(y=>y[0]==p)).length:0),at=f.atual[k]??max;return el("div",{className:"vital "+k},`${k} ${at}/${max}`,el("meter",{min:0,max,value:at}))};
+ const heroi=el("div",{className:"heroi"},/^https:/.test(f.foto)?el("img",{className:"retrato",src:f.foto,alt:""}):arte(f.classe),el("div",{},el("h3",{textContent:f.nome}),el("small",{textContent:`${f.classe} · NEX ${f.nex}% · ${f.origem??""}${f.trilha?" · "+f.trilha:""}`})),el("div",{className:"barras"},...Object.entries(c).map(barra)));
+ corpo.append(cols);
+ return[el("div",{className:"l"},escolha(ids.map(k=>[k,todas[k].nome]),sel,v=>{sel=v;tela()}),nova),antigas,heroi,menu,corpo];
+},
+Adicionar(){
+ const atual=fichas()[sel];if(!atual)return[el("p",{textContent:"Crie ou escolha uma ficha na aba Ficha."})];
+ const lista=el("div");
+ const item=(texto,tem,por)=>el("div",{className:"l"},el("span",{textContent:texto}),el("button",{textContent:tem?"Na ficha":"Adicionar à ficha",disabled:tem||!editavel(atual),onclick:e=>{const f=structuredClone(fichas()[sel]);por(f);e.target.disabled=true;e.target.textContent="Na ficha";gravar(f)}}));
+ const filtrar=q=>{const ok=t=>t.toLowerCase().includes(q.toLowerCase()),sec=(t,itens)=>el("details",{open:!!q},el("summary",{textContent:t}),...itens);
+  lista.replaceChildren(
+   sec("Poderes de "+atual.classe,PODERES[atual.classe].filter(ok).map(p=>item(p+pag(atual.classe+":"+p),atual.poderes?.includes(p),f=>f.poderes=[...(f.poderes??[]),p]))),
+   sec("Rituais",Object.entries(RITUAIS).filter(([n,[e]])=>ok(n+" "+e)).map(([n,[e,c]])=>item(`${n} (${e} ${c}º)${pag(n)}`,atual.rituais?.includes(n),f=>f.rituais=[...(f.rituais??[]),n]))),
+   sec("Poderes paranormais",PARANORMAIS.filter(([n,e])=>ok(n+" "+e)).map(([n,e])=>item(`${n} (${e})${pag(n)}`,atual.poderes?.includes(n),f=>f.poderes=[...(f.poderes??[]),n]))),
+   sec("Equipamentos",ITENS.filter(ok).map(n=>item(n+pag(n),(atual.inv??"").split("\n").includes(n),f=>f.inv=[f.inv,n].filter(Boolean).join("\n")))),
+   sec("Armas",ARMAS.filter(a=>ok(a[0])).map(([n,d,t])=>item(`${n} ${d}${pag(n)}`,(atual.armas??"").split("\n").some(l=>l.startsWith(n+";")),f=>f.armas=[f.armas,`${n}; ${d}; ${t}`].filter(Boolean).join("\n")))))};
+ filtrar("");
+ return[el("p",{textContent:"Adicionando em: "+atual.nome}),el("input",{placeholder:"Buscar poder, ritual ou arma",oninput:e=>filtrar(e.target.value)}),lista];
+},
+Ameaças(){
+ if(pronto&&!mestre)return[el("p",{textContent:"Somente o mestre vê as ameaças."})];
+ const criar=m=>{const[nome,elem,pv,def,atq,dano,nota]=m;db.criaturas.push({nome,elem,pv,def,atq,dano,nota});salvar();tela()};
+ const retrato=t=>String(t).split(" (")[0];
+ const galeria=el("div",{className:"galeria"},...MODELOS.map((m,n)=>[m,n]).filter(([m])=>filtro=="Todos"||m[1].startsWith(filtro)).map(([m,n])=>el("article",{},arte(retrato(m[0])),el("h3",{textContent:m[0]}),el("small",{textContent:`${m[1]} · ${n<4?"livro":"original"}`}),el("p",{textContent:`PV ${m[2]} · Def ${m[3]} · Dano ${m[5]}`}),el("button",{textContent:"Pôr em cena",onclick:e=>{criar(m);}}))));
+ return[el("div",{className:"sub"},...["Todos","Sangue","Morte","Conhecimento","Energia","Humano"].map(k=>el("button",{textContent:k,className:k==filtro?"on":"",onclick:()=>{filtro=k;tela()}}))),galeria,
+  el("h2",{textContent:`Em cena (${db.criaturas.length})`}),el("button",{textContent:"Criar em branco",onclick:()=>criar(["Nova ameaça","",10,10,"1d20","1d6",""])}),
+  ...db.criaturas.map((c,n)=>{const[,q,b]=c.atq.match(/^(\d+)d20([+-]\d+)?/i)||[0,1,0];
+   return el("details",{open:n==db.criaturas.length-1},el("summary",{},arte(ARTE[c.nome.split(" (")[0]]?c.nome.split(" (")[0]:c.elem,"mini"),`${c.nome} · PV ${c.pv}`),arte(ARTE[c.nome.split(" (")[0]]?c.nome.split(" (")[0]:c.elem),campo("Nome",c,"nome"),
+    el("div",{className:"g"},campo("Elemento",c,"elem"),campo("PV",c,"pv","number"),campo("Defesa",c,"def","number"),campo("Ataque",c,"atq"),campo("Dano",c,"dano")),
+    el("p",{textContent:`PV atual: ${c.atual??c.pv} de ${c.pv}`}),ajuste(n=>{c.atual=Math.min(c.pv,(c.atual??c.pv)-n);salvar();sincMonstro(c);tela()}),vinculo(c,salvar,sincMonstro,true),
+    campo("Notas e habilidades",c,"nota","area"),
+    el("div",{className:"l"},el("button",{textContent:"Atacar em segredo",onclick:()=>teste(q-1,+b||0,c.nome+" ataca",true)}),
+     el("button",{textContent:"Rolar dano em segredo",onclick:()=>rolar(c.dano,c.nome+" causa",true)}),
+     el("button",{textContent:"Excluir",onclick:e=>{if(e.target.textContent=="Confirmar"){ligar(c.token);db.criaturas.splice(n,1);salvar();tela()}else e.target.textContent="Confirmar"}})))})];
+},
+Regras()
