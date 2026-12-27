@@ -1,0 +1,24 @@
+,(x,y)=>"d"+(DADOS[DADOS.indexOf(+y)+1]??y));const tot=t2+(especial[f.id]?.d??0);if(especial[f.id])especial[f.id].d=0;rolar(m?dd+(tot?(tot>0?"+":"")+tot:""):d,n+(k>1?" (crítico)":" (dano)"))}}))});
+ const nota=k=>el("details",{},el("summary",{textContent:"Anotações: "+k}),el("textarea",{value:f.notas?.[k]??"",placeholder:"Resuma o efeito com suas palavras",onchange:e=>{(f.notas??={})[k]=e.target.value;g()}}));
+ const c_pe=()=>{const[base,gn,a]=c.PE;return base+f[a]+(niv-1)*(gn+f[a])};
+ const corpo=el("fieldset",{disabled:!editavel(f)},
+  /^https:/.test(f.foto)?el("img",{className:"retrato",src:f.foto,alt:f.nome}):arte(f.classe),
+  campo("Nome",f,"nome","text",g),campo("Retrato (link https de imagem)",f,"foto","text",g),
+  el("div",{className:"g"},el("label",{},"Classe",escolha(Object.keys(CLASSE).map(k=>[k,k]),f.classe,v=>{f.classe=v;g()})),
+   el("label",{},"NEX",escolha([...Array(19)].map((_,n)=>(n+1)*5).concat(99).map(n=>[n,n+"%"]),f.nex,v=>{f.nex=+v;g()}))),
+  el("label",{},"Origem",escolha(Object.keys(ORIGENS).map(k=>[k,k]),f.origem,v=>{f.origem=v;g()})),
+  el("p",{textContent:`Poder da origem: ${poder}. Perícias: ${per.join(" e ")||"duas à escolha do mestre"}.`}),
+  el("div",{className:"g"},...ATR.map(a=>campo(a,f,a,"number",g))),
+  (q=>ATR.reduce((t,a)=>t+f[a],0)>q||f.nex==5&&ATR.reduce((t,a)=>t+f[a],0)<q||ATR.some(a=>f[a]>(f.nex<20?3:5)))(9+[20,50,80,95].filter(x=>f.nex>=x).length)?el("p",{className:"aviso",textContent:`Atributos: a soma esperada neste NEX é ${9+[20,50,80,95].filter(x=>f.nex>=x).length} (máximo ${f.nex<20?3:5} cada).`}):"",
+  el("div",{className:"g"},...rec),
+  el("div",{className:"sub"},...Object.keys(EFEITOS).map(c=>el("button",{textContent:c,className:cond.includes(c)?"on":"",onclick:()=>{const m=f.cond??[];f.cond=m.includes(c)?m.filter(x=>x!=c):[...m,c];g()}}))),
+  el("div",{className:"g"},...[["d","Dados extras (+/–)"],["v","Bônus extra (+/–)"]].map(([k,r])=>el("label",{},r,el("input",{type:"number",value:extra[k],onchange:e=>{extra[k]=+e.target.value||0}})))),
+  el("button",{textContent:"Rolar insanidade (1d20, p. 99)",onclick:()=>rolar("1d20","Efeito de insanidade")}),
+  campo("PV temporário",f,"temp","number",g),
+  el("button",{textContent:"Rolar iniciativa e entrar na cena",onclick:()=>{const b=bonus("Iniciativa")+extraPer("Iniciativa")+pen("AGI"),d=teste(f.AGI,b,"Iniciativa");entrar({id:f.id,nome:f.nome,ini:d+b+extra.v,token:f.token||""})}}),
+  ajuste(n=>{const max=pvMax(f),temp=f.temp||0;if(n>0){f.temp=Math.max(0,temp-n);f.atual.PV=(f.atual.PV??max)-Math.max(0,n-temp)}else f.atual.PV=Math.min(max,(f.atual.PV??max)-n);g()}),
+  vinculo(f,g,()=>{},false),
+  el("p",{textContent:`Defesa ${10+f.AGI+(f.origem=="Policial"?1:0)+defPen+(ativas.includes("Inquebrável")&&(f.atual.PV??pvMax(f))<=pvMax(f)/2?10:0)+({Leve:5,Pesada:10}[f.prot]??0)+(f.prot=="Pesada"&&pod.includes("Tanque de Guerra")?2:0)} · PE por turno ${niv} · Carga ${(q=>q>0?5*q:2)(f.FOR+(ativas.includes("Inventário Otimizado")?f.INT:0))} · DT de ritual ${10+niv+f.PRE+(ativas.includes("Rituais Eficientes")?5:0)}`}),
+  el("h2",{textContent:"Classe e trilha"}),
+  el("p",{textContent:"Habilidade de classe: "+HAB[f.classe]}),
+  el("label",{},"Trilha (a partir 
