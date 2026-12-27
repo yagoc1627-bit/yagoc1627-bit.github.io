@@ -1,0 +1,28 @@
+pamentos","Ocultista"),el("p",{textContent:"Adicionando em: "+atual.nome}),el("input",{placeholder:"Buscar poder, ritual ou arma",oninput:e=>filtrar(e.target.value)}),lista];
+},
+Ameaças(){
+ if(pronto&&!mestre)return[el("p",{textContent:"Somente o mestre vê as ameaças."})];
+ const criar=(m,tipo="Monstro")=>{const[nome,elem,pv,def,atq,dano,nota]=m;db.criaturas.push({nome,elem,pv,def,atq,dano,nota,tipo});salvar();abrirAmeaca(db.criaturas.length-1)};
+ const topo=[faixa("Ameaças e NPCs","Arquivo do mestre",'Morte'),
+  el("div",{className:"duplo"},el("button",{textContent:"+ Criar monstro",onclick:()=>criar(["Novo monstro","Sangue",30,15,"2d20+5","1d8+3",""])}),el("button",{textContent:"+ Criar NPC",onclick:()=>criar(["Novo NPC","Humano",16,12,"1d20","1d4",""],"NPC")})),
+  el("div",{className:"sub"},...["Fichas","Bestiário"].map(k=>el("button",{textContent:k=="Fichas"?`Minhas fichas (${db.criaturas.length})`:k,className:k==verA?"on":"",onclick:()=>{verA=k;tela()}})))];
+ if(verA=="Fichas")return[...topo,db.criaturas.length?fichaAmeaca():el("p",{textContent:"Nenhuma ficha ainda. Crie um monstro ou NPC, ou escolha um no Bestiário."})];
+ const curto=t=>String(t).split(" (")[0];
+ return[...topo,el("div",{className:"sub"},...["Todos","Sangue","Morte","Conhecimento","Energia","Humano"].map(k=>el("button",{textContent:k,className:k==filtro?"on":"",onclick:()=>{filtro=k;tela()}}))),
+  el("div",{className:"galeria"},...MODELOS.map((m,n)=>[m,n]).filter(([m])=>filtro=="Todos"||m[1].startsWith(filtro)).map(([m,n])=>el("article",{},arte(curto(m[0])),el("h3",{textContent:m[0]}),el("small",{textContent:`${m[1]} · ${n<4?"livro":"original"}`}),el("p",{textContent:`PV ${m[2]} · Def ${m[3]} · Dano ${m[5]}`}),el("button",{textContent:"Criar ficha",onclick:()=>criar(m)}))))];
+},
+Regras(){
+ const lista=el("div",{className:"cols"}),n=t=>t.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+ const filtrar=q=>{const r=REGRAS.filter(x=>n(x.join(" ")).includes(n(q)));
+  lista.replaceChildren(...[...new Set(r.map(x=>x[0]))].map(t=>el("section",{},arte({Combate:"Combatente",Testes:"Especialista",Paranormal:"Ocultista",Rituais:"Ocultista","Vida e mente":"Morte",Descanso:"Humano",Cálculos:"Conhecimento"}[t]??"Sangue","mini"),el("h2",{textContent:t}),...r.filter(x=>x[0]==t).map(([,k,v])=>el("details",{open:!!q},el("summary",{textContent:k}),el("p",{textContent:v}))))));
+  if(!r.length)lista.append(el("p",{textContent:"Nada encontrado."}))};
+ filtrar("");
+ return[faixa("Compêndio","Consulta rápida de regras","Conhecimento"),el("input",{placeholder:"Buscar regra ou condição",oninput:e=>filtrar(e.target.value)}),lista,campo("Minhas anotações do livro",db,"notas","area")];
+}};
+function tela(){
+ $("nav").replaceChildren(...Object.keys(telas).map(t=>(b=>{b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[t]??""}</svg><span>${t}</span>`;return b})(el("button",{className:t==aba?"on":"",onclick:()=>{aba=t;tela();scrollTo(0,0)}}))));
+ $("main").replaceChildren(...telas[aba]());
+}
+$("header").innerHTML=CAPA;
+if(OBR.isAvailable)$("header").append(el("button",{id:"fechar",textContent:"Fechar",onclick:()=>OBR.modal.close("dossie/app")}));
+$("#rolar").onclick=()=>rolar($("#expr")

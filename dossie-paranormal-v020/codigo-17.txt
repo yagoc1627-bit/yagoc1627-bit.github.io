@@ -1,0 +1,18 @@
+.value);
+tela();
+if(OBR.isAvailable)OBR.onReady(async()=>{
+ quem=await OBR.player.getName();eu=await OBR.player.getId();lerSala(await OBR.room.getMetadata());pronto=true;
+ OBR.room.onMetadataChange(m=>{lerSala(m);if(!document.activeElement?.matches("main input,main textarea"))tela()});mestre=await OBR.player.getRole()=="GM";
+ OBR.broadcast.onMessage("dossie/rolagem",({data})=>{registrar(data);if(data.dados.length&&!data.secreto)lancar(data)});
+ const lerTokens=async r=>{tokens=r?await OBR.scene.items.getItems(ehToken):[];tela()};
+ OBR.scene.onReadyChange(lerTokens);lerTokens(await OBR.scene.isReady());
+ OBR.scene.items.onChange(l=>{const novos=l.filter(ehToken),sig=v=>v.map(t=>t.id+nomeToken(t)).join();const mudou=sig(novos)!=sig(tokens);tokens=novos;
+  if(mudou&&!document.activeElement?.matches("main input,main textarea"))tela()});
+ // pedido vindo do menu do token
+ let pd;try{pd=JSON.parse(localStorage.getItem("dossie-abrir"));localStorage.removeItem("dossie-abrir")}catch{}
+ if(pd&&Date.now()-pd.quando<15000){
+  if(pd.tipo=="ameaca"&&db.criaturas[pd.id]){const c=db.criaturas[pd.id];if(c.token!=pd.token)await ligar(c.token);c.token=pd.token;salvar();await sincMonstro(c);abrirAmeaca(+pd.id)}
+  else{const f=pd.tipo=="nova"?novaFicha():structuredClone(sala[pd.id]??null);if(f){sel=f.id;aba="Ficha";parte="Resumo";if(f.token!=pd.token)await ligar(f.token);f.token=pd.token;await gravar(f);tela()}}
+ }
+ setInterval(()=>localStorage.setItem("dossie-aberto",Date.now()),1000);localStorage.setItem("dossie-aberto",Date.now());tela();
+});
