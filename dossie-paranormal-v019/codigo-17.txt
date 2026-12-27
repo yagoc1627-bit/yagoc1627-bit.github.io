@@ -1,0 +1,12 @@
+.value);
+tela();
+if(OBR.isAvailable)OBR.onReady(async()=>{
+ quem=await OBR.player.getName();eu=await OBR.player.getId();lerSala(await OBR.room.getMetadata());pronto=true;
+ OBR.room.onMetadataChange(m=>{lerSala(m);if(!document.activeElement?.matches("main input,main textarea"))tela()});mestre=await OBR.player.getRole()=="GM";
+ OBR.broadcast.onMessage("dossie/rolagem",({data})=>{registrar(data);if(data.dados.length&&!data.secreto)lancar(data)});
+ const lerTokens=async r=>{tokens=r?await OBR.scene.items.getItems(ehToken):[];tela()};
+ OBR.scene.onReadyChange(lerTokens);lerTokens(await OBR.scene.isReady());
+ OBR.scene.items.onChange(l=>{const novos=l.filter(ehToken),sig=v=>v.map(t=>t.id+nomeToken(t)).join();const mudou=sig(novos)!=sig(tokens);tokens=novos;
+  if(mudou&&!document.activeElement?.matches("main input,main textarea"))tela()});
+ setInterval(()=>localStorage.setItem("dossie-aberto",Date.now()),1000);localStorage.setItem("dossie-aberto",Date.now());tela();
+});
