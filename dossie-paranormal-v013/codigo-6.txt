@@ -1,0 +1,25 @@
+{
+ const lista=el("div",{className:"cols"}),n=t=>t.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+ const filtrar=q=>{const r=REGRAS.filter(x=>n(x.join(" ")).includes(n(q)));
+  lista.replaceChildren(...[...new Set(r.map(x=>x[0]))].map(t=>el("section",{},arte({Combate:"Combatente",Testes:"Especialista",Paranormal:"Ocultista",Rituais:"Ocultista","Vida e mente":"Morte",Descanso:"Humano",Cálculos:"Conhecimento"}[t]??"Sangue","mini"),el("h2",{textContent:t}),...r.filter(x=>x[0]==t).map(([,k,v])=>el("details",{open:!!q},el("summary",{textContent:k}),el("p",{textContent:v}))))));
+  if(!r.length)lista.append(el("p",{textContent:"Nada encontrado."}))};
+ filtrar("");
+ return[el("input",{placeholder:"Buscar regra ou condição",oninput:e=>filtrar(e.target.value)}),lista,campo("Minhas anotações do livro",db,"notas","area")];
+}};
+function tela(){
+ $("nav").replaceChildren(...Object.keys(telas).map(t=>el("button",{textContent:t,className:t==aba?"on":"",onclick:()=>{aba=t;tela()}})));
+ $("main").replaceChildren(...telas[aba]());
+}
+$("header").innerHTML=CAPA;
+if(OBR.isAvailable)$("header").append(el("button",{id:"fechar",textContent:"Fechar",onclick:()=>OBR.modal.close("dossie/app")}));
+$("#rolar").onclick=()=>rolar($("#expr").value);
+tela();
+if(OBR.isAvailable)OBR.onReady(async()=>{
+ quem=await OBR.player.getName();eu=await OBR.player.getId();lerSala(await OBR.room.getMetadata());pronto=true;
+ OBR.room.onMetadataChange(m=>{lerSala(m);if(!document.activeElement?.matches("main input,main textarea"))tela()});mestre=await OBR.player.getRole()=="GM";
+ OBR.broadcast.onMessage("dossie/rolagem",({data})=>{registrar(data);if(data.dados.length&&!data.secreto)lancar(data)});
+ const lerTokens=async r=>{tokens=r?await OBR.scene.items.getItems(i=>i.layer=="CHARACTER"):[];tela()};
+ OBR.scene.onReadyChange(lerTokens);lerTokens(await OBR.scene.isReady());
+ OBR.scene.items.onChange(l=>{tokens=l.filter(i=>i.layer=="CHARACTER")});
+ setInterval(()=>localStorage.setItem("dossie-aberto",Date.now()),1000);localStorage.setItem("dossie-aberto",Date.now());tela();
+});
