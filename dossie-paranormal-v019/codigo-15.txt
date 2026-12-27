@@ -1,0 +1,22 @@
+orte":ARTE[nome.split(" (")[0]]?nome.split(" (")[0]:"Humano"),"mini"))(fichas()[p.id]??(gm?db.criaturas.find(c=>c.uid==p.id):null)),el("span",{textContent:nome}),i==cena.vez?el("em",{textContent:"Na vez"}):""),
+   el("div",{className:"sub"},...p.efeitos.map((e,k)=>el("button",{textContent:`${e.n}: ${e.r} rod.${meu?" ✕":""}`,disabled:!meu,onclick:()=>{p.efeitos.splice(k,1);salvarCena()}}))),
+   meu?el("div",{className:"l"},tipo,dur,el("button",{textContent:"Aplicar",onclick:()=>{if(!tipo.value.trim())return;p.efeitos.push({n:tipo.value.trim(),r:Math.max(1,+dur.value||1)});salvarCena()}}),el("button",{textContent:"Sair",onclick:()=>{cena.lista.splice(i,1);if(i<cena.vez)cena.vez--;if(cena.vez>=cena.lista.length)cena.vez=0;salvarCena()}})):"")});
+ return[faixa("Cena de combate","A barra de turnos aparece no topo para todos","Combatente"),el("datalist",{id:"efeitos"},...Object.keys(EFEITOS).map(n=>el("option",{value:n}))),
+  el("h2",{textContent:`Rodada ${cena.rodada}`}),
+  gm?el("div",{className:"sub"},el("button",{textContent:"‹ Voltar",onclick:()=>avancar(-1)}),el("button",{textContent:"Próximo turno ›",onclick:()=>avancar()}),el("button",{textContent:"Encerrar cena",onclick:e=>{if(e.target.textContent=="Confirmar"){cena=vazia();salvarCena()}else e.target.textContent="Confirmar"}}),
+   escolha([["","Adicionar monstro ou NPC"],...db.criaturas.map((c,n)=>[n,c.nome])],"",v=>iniciativaDe(db.criaturas[v]))):"",
+  cena.lista.length?el("div",{className:"cols"},...linhas):el("p",{textContent:"Ninguém na cena. Role a iniciativa na ficha (aba Resumo) ou adicione uma ameaça."})];
+},
+Adicionar(){
+ const atual=fichas()[sel];if(!atual)return[el("p",{textContent:"Crie ou escolha uma ficha na aba Ficha."})];
+ const lista=el("div");
+ const item=(texto,tem,por)=>el("div",{className:"l"},el("span",{textContent:texto}),el("button",{textContent:tem?"Na ficha":"Adicionar à ficha",disabled:tem||!editavel(atual),onclick:e=>{const f=structuredClone(fichas()[sel]);por(f);e.target.disabled=true;e.target.textContent="Na ficha";gravar(f)}}));
+ const filtrar=q=>{const ok=t=>t.toLowerCase().includes(q.toLowerCase()),sec=(t,itens)=>el("details",{open:!!q},el("summary",{textContent:t}),...itens);
+  lista.replaceChildren(
+   sec("Poderes de "+atual.classe,PODERES[atual.classe].filter(ok).map(p=>item(p+pag(atual.classe+":"+p),atual.poderes?.includes(p),f=>f.poderes=[...(f.poderes??[]),p]))),
+   sec("Rituais",Object.entries(RITUAIS).filter(([n,[e]])=>ok(n+" "+e)).map(([n,[e,c]])=>item(`${n} (${e} ${c}º)${pag(n)}`,atual.rituais?.includes(n),f=>f.rituais=[...(f.rituais??[]),n]))),
+   sec("Poderes paranormais",PARANORMAIS.filter(([n,e])=>ok(n+" "+e)).map(([n,e])=>item(`${n} (${e})${pag(n)}`,atual.poderes?.includes(n),f=>f.poderes=[...(f.poderes??[]),n]))),
+   sec("Equipamentos",ITENS.filter(ok).map(n=>item(n+pag(n),(atual.inv??"").split("\n").includes(n),f=>f.inv=[f.inv,n].filter(Boolean).join("\n")))),
+   sec("Armas",ARMAS.filter(a=>ok(a[0])).map(([n,d,t])=>item(`${n} ${d}${pag(n)}`,(atual.armas??"").split("\n").some(l=>l.startsWith(n+";")),f=>f.armas=[f.armas,`${n}; ${d}; ${t}`].filter(Boolean).join("\n")))))};
+ filtrar("");
+ return[faixa("Catálogo","Poderes, rituais, armas e equi
