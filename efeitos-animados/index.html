@@ -1,0 +1,89 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;padding:12px;background:#171426;color:#eeeaf8;font:14px system-ui,sans-serif}
+#tabs{max-height:236px;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{background:#262139;color:inherit;border:1px solid #3b3457;border-radius:10px;padding:9px 6px;font:inherit;cursor:pointer}
+#tabs button{font-size:11px}#tabs span{display:block;font-size:22px}
+button[aria-pressed=true]{border-color:#f0b35a;background:#3a2d3c}
+h2{font:600 18px Georgia,serif;margin:14px 0 8px}
+#vars,.row{display:flex;flex-wrap:wrap;gap:6px}
+label{display:block;margin-top:10px}input[type=range]{width:100%;accent-color:#f0b35a}
+.main{width:100%;margin-top:8px;background:#f0b35a;color:#1d1408;font-weight:700;border:0}
+.row{margin-top:8px}.row button{flex:1;font-size:12px}
+</style>
+<div id="tabs"></div><h2 id="nome"></h2><div id="vars"></div>
+<label>Intensidade<input id="power" type="range" min="0.2" max="1.5" step="0.1" value="1"></label>
+<label>Velocidade<input id="speed" type="range" min="0.2" max="2.5" step="0.1" value="1"></label>
+<button class="main" id="aplicar">Aplicar no centro da tela</button>
+<button class="main" id="mapa">Cobrir o mapa inteiro</button>
+<div class="row"><button id="mudar">Atualizar selecionado</button><button id="moldura">Mostrar/ocultar moldura</button></div>
+<div class="row"><button id="remover">Remover selecionado</button><button id="limpar">Remover todos</button></div>
+<script type="module">
+import OBR, { buildShape } from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
+import { FX, KEY } from "./effects.js";
+import "./extras.js";
+const $ = id => document.getElementById(id);
+let fx = "fogo", v = 0;
+function draw() {
+  for (const bt of $("tabs").children) bt.setAttribute("aria-pressed", bt.dataset.id === fx);
+  $("nome").textContent = FX[fx].nome;
+  $("vars").replaceChildren(...FX[fx].vars.map(([nome], i) => {
+    const bt = document.createElement("button");
+    bt.textContent = nome; bt.setAttribute("aria-pressed", i === v);
+    bt.onclick = () => { v = i; draw(); }; return bt;
+  }));
+}
+for (const [id, f] of Object.entries(FX)) {
+  const bt = document.createElement("button");
+  bt.dataset.id = id; bt.innerHTML = `<span>${f.ico}</span>${f.nome}`;
+  bt.onclick = () => { fx = id; v = 0; draw(); }; $("tabs").append(bt);
+}
+draw();
+const dados = () => ({ fx, v, power: +$("power").value, speed: +$("speed").value });
+const aviso = t => OBR.notification.show(t);
+async function criar(x, y, w, h, travado) {
+  const item = buildShape().shapeType("RECTANGLE").width(w).height(h).position({ x, y })
+    .fillOpacity(0).strokeColor("#f0b35a").strokeOpacity(.7).strokeWidth(3).strokeDash([12, 10])
+    .layer("PROP").locked(travado).name("Efeito: " + FX[fx].nome).metadata({ [KEY]: dados() }).build();
+  await OBR.scene.items.addItems([item]);
+  if (!travado) await OBR.player.select([item.id]);
+}
+const selecionados = async () => {
+  const ids = await OBR.player.getSelection();
+  const itens = ids?.length ? (await OBR.scene.items.getItems(ids)).filter(i => i.metadata[KEY]) : [];
+  if (!itens.length) aviso("Selecione a moldura de um efeito.");
+  return itens;
+};
+const todos = () => OBR.scene.items.getItems(i => i.metadata[KEY]);
+const click = (id, fn) => $(id).onclick = async () => {
+  try {
+    if (!(await OBR.scene.isReady())) return aviso("Abra uma cena primeiro.");
+    await fn();
+  } catch (e) { console.error(e); aviso("Não foi possível: " + (e?.error?.message || e.message || "erro")); }
+};
+OBR.onReady(async () => {
+  if (await OBR.player.getRole() !== "GM") { document.body.textContent = "Apenas o mestre controla os efeitos."; return; }
+  click("aplicar", async () => {
+    const dpi = await OBR.scene.grid.getDpi();
+    const c = await OBR.viewport.inverseTransformPoint({ x: await OBR.viewport.getWidth() / 2, y: await OBR.viewport.getHeight() / 2 });
+    await criar(c.x - dpi * 1.5, c.y - dpi * 1.5, dpi * 3, dpi * 3, false);
+  });
+  click("mapa", async () => {
+    const mapas = await OBR.scene.items.getItems(i => i.layer === "MAP");
+    if (!mapas.length) return aviso("Não há mapa na cena.");
+    const b = await OBR.scene.items.getItemBounds(mapas.map(m => m.id));
+    await criar(b.min.x, b.min.y, b.width, b.height, true);
+  });
+  click("mudar", async () => {
+    const s = await selecionados();
+    if (s.length) await OBR.scene.items.updateItems(s, l => l.forEach(i => i.metadata[KEY] = dados()));
+  });
+  click("moldura", async () => {
+    const t = await todos(); if (!t.length) return;
+    const o = t[0].style.strokeOpacity ? 0 : .7;
+    await OBR.scene.items.updateItems(t, l => l.forEach(i => i.style.strokeOpacity = o));
+  });
+  click("remover", async () => { const s = await selecionados(); if (s.length) await OBR.scene.items.deleteItems(s.map(i => i.id)); });
+  click("limpar", async () => { const t = await todos(); if (t.length) await OBR.scene.items.deleteItems(t.map(i => i.id)); });
+});
+</script>
