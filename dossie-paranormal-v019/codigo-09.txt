@@ -1,0 +1,22 @@
+formações"),campo("Nome",c,"nome"),campo("VD (valor de desafio)",c,"vd"),campo("Descritores e tamanho",c,"tam"),campo("Elemento",c,"elem"),campo("Retrato (link https)",c,"foto"),
+   titulo("Status"),barraPM("PV",c.atual??c.pv,c.pv,v=>{c.atual=Math.max(0,Math.min(c.pv,v));sincMonstro(c);g()}),ajuste(n=>{c.atual=Math.max(0,Math.min(c.pv,(c.atual??c.pv)-n));sincMonstro(c);g()}),
+   el("div",{className:"caixas"},num("PV máximo","pv"),num("Defesa","def"),el("div",{className:"caixa"},el("input",{value:c.desl,"ariaLabel":"Deslocamento",onchange:e=>{c.desl=e.target.value;g()}}),el("small",{textContent:"Deslocamento"}))),
+   ],
+  Atributos:()=>[titulo("Atributos"),el("div",{className:"caixas"},...ATR.map(a=>{const x=num(a,a);x.append(el("button",{textContent:"Rolar",onclick:()=>teste(c[a],0,`${nome}: ${a}`,true)}));return x})),
+   titulo("Perícias"),...linhas(c.pericias).map(([p,x="1d20"])=>el("button",{className:"linha",onclick:()=>d20(x,`${nome}: ${p}`)},el("span",{textContent:p}),el("b",{textContent:x}))),campo("Uma por linha: nome; 2d20+5",c,"pericias","area")],
+  Combate:()=>[campo("Presença perturbadora",c,"pres"),titulo("Ações"),
+   ...linhas(c.acoes).map(([n,t="1d20",d=""])=>el("details",{},el("summary",{},el("span",{textContent:n}),el("small",{textContent:`Teste ${t} | Dano ${d}`})),
+    el("button",{className:"linha",onclick:()=>d20(t,`${nome}: ${n}`)},el("span",{textContent:"Teste"}),el("b",{textContent:t})),el("button",{className:"linha",onclick:()=>rolar(d,`${nome}: ${n} (dano)`,true)},el("span",{textContent:"Dano"}),el("b",{textContent:d})))),
+   campo("Uma ação por linha: nome; teste; dano",c,"acoes","area"),titulo("Poderes e notas"),campo("Habilidades",c,"nota","area"),
+   el("button",{textContent:"Excluir ameaça",onclick:e=>{if(e.target.textContent=="Confirmar"){ligar(c.token);db.criaturas.splice(selC,1);g()}else e.target.textContent="Confirmar"}})]};
+ return el("div",{className:"folha"},el("div",{className:"sub"},...db.criaturas.map((x,n)=>el("button",{textContent:x.nome,className:n==selC?"on":"",onclick:()=>{selC=n;tela()}}))),...pags[pagC](),rodape(Object.keys(pags),pagC,v=>pagC=v));
+}
+const ICONE={Ficha:'<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/>',Cena:'<path d="M4 4l12 12M20 4L8 16M5 15l4 4M19 15l-4 4"/>',Adicionar:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',"Ameaças":'<path d="M12 3c5 0 8 3 8 8 0 3-2 4-3 5v4H7v-4c-1-1-3-2-3-5 0-5 3-8 8-8zM9 11h.1M15 11h.1"/>',Regras:'<path d="M4 5q4-2 8 1 4-3 8-1v14q-4-2-8 1-4-3-8-1zM12 6v14"/>'};
+const ler=(k,p)=>{try{return JSON.parse(localStorage.getItem(k))??p}catch{return p}};
+const salvar=()=>{try{localStorage.setItem("dossie",JSON.stringify(db))}catch{}};
+const db=ler("dossie",{fichas:[],criaturas:[],notas:""});
+const novaFicha=()=>({nome:"Novo agente",classe:"Combatente",nex:5,AGI:1,FOR:1,INT:1,PRE:1,VIG:1,treino:{},atual:{},inv:"",origem:"Acadêmico",armas:"",dono:eu,id:Date.now().toString(36)+dado(999)});
+let parte="Resumo",filtro="Todos",aba="Ficha",sel="",sala={},eu="",quem="Jogador",mestre=false,pronto=false;
+const fichas=()=>pronto?sala:Object.fromEntries(db.fichas.map((f,n)=>[f.id??="l"+n,f]));
+async function gravar(f,apagar){
+ if(!apagar)sincFicha(f);else ligar(f.t
