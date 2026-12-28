@@ -23,7 +23,7 @@ function parar(){audio.pause();$('#yt').textContent='';parado=true;$('#tocar').t
 async function tocar(){parar();const u=tocando,id=mesaSom;if(!u)return;const yt=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/);
 if(yt){const i=no('iframe');i.src=`https://www.youtube.com/embed/${yt[1]}?autoplay=1&loop=1&playlist=${yt[1]}`;i.allow='autoplay';i.title='Música tema';$('#yt').append(i)}
 else{if(u.startsWith('arquivo:')){if(audio.dataset.u!==u){let t='';for(let i=0;i<+u.split(':')[1];i++)t+=(await db.doc(`mesas/${id}/musica/${i}`).get()).data().t;if(u!==tocando)return;audio.src=t;audio.dataset.u=u}}else if(audio.dataset.u!==u){audio.src=u;audio.dataset.u=u}
-try{await audio.play()}catch{msg('Toque em ▶ para ouvir a música.');return}}
+try{await audio.play()}catch{perguntar(()=>tocar());return}}
 parado=false;$('#tocar').textContent='⏸ Pausar música'}
 $('#tocar').onclick=()=>parado?tocar():parar();
 $('#arq-som').onchange=async e=>{const a=e.target.files[0];if(!a)return;if(a.size>3e6){msg('Áudio grande demais: o máximo é 3 MB.');return}const id=mesa;msg('Enviando áudio…');
