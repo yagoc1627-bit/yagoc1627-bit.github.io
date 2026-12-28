@@ -12,7 +12,7 @@ async function limpar_(caminho){const q=await db.collection(caminho).get();await
 async function apagarArquivo(a){for(let i=0;i<a.n;i++)await db.doc(`mesas/${a.mesa}/arq/${a.id}_${i}`).delete();await me.collection('arquivos').doc(a.id).delete()}
 async function apagarFicha(x){for(const m of x.d.mesas||[])await db.doc(`mesas/${m}/fichas/${uid}_${x.id}`).delete().catch(()=>{});await me.collection('fichas').doc(x.id).delete()}
 async function apagarMesa(m){if(m.dona){for(const a of (await meusDocs('arquivos')).filter(a=>a.mesa===m.id))await apagarArquivo(a);
-const base='mesas/'+m.id;for(const c of (await db.collection(base+'/cenas').get()).docs){await limpar_(`${base}/cenas/${c.id}/tokens`);await db.doc(`${base}/cenas/${c.id}`).delete()}
+const base='mesas/'+m.id;for(const c of (await db.collection(base+'/cenas').get()).docs){await limpar_(`${base}/cenas/${c.id}/tokens`);await limpar_(`${base}/cenas/${c.id}/portas`);await db.doc(`${base}/cenas/${c.id}`).delete()}
 for(const s of ['sessoes','fichas','pings','vtt','musica','arq'])await limpar_(`${base}/${s}`);
 for(const p of (await meusDocs('paginas')).filter(p=>p.mesa===m.id))await me.collection('paginas').doc(p.id).delete();
 await db.doc(base).delete()}else for(const x of fichas.filter(x=>x.d.mesas?.includes(m.id))){await db.doc(`mesas/${m.id}/fichas/${uid}_${x.id}`).delete().catch(()=>{});await me.collection('fichas').doc(x.id).update({mesas:x.d.mesas.filter(i=>i!==m.id)})}

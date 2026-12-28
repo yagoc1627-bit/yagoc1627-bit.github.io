@@ -1,7 +1,7 @@
 // Envio de arquivos, aviso de som, cutscenes e paredes
 const vok=u=>valida(u)||/^db:/.test(u||''),baixados={};
 async function enviarArq(file){if(file.size>30*1048576)throw new Error('O limite é 30 MB.');const b=new Uint8Array(await file.arrayBuffer()),P=9e5,n=Math.ceil(b.length/P),id='a'+Date.now(),m=mesa;
-for(let i=0;i<n;i++){msg(`Enviando ${i+1} de ${n}…`);await db.doc(`mesas/${m}/arq/${id}_${i}`).set({b:firebase.firestore.Blob.fromUint8Array(b.slice(i*P,(i+1)*P))})}msg('Arquivo enviado.');return`db:${id}:${n}:${file.type}`}
+for(let i=0;i<n;i++){msg(`Enviando ${i+1} de ${n}…`);await db.doc(`mesas/${m}/arq/${id}_${i}`).set({b:firebase.firestore.Blob.fromUint8Array(b.slice(i*P,(i+1)*P))})}msg('Arquivo enviado.');return`db:${id}:${n}:${/\.glb$/i.test(file.name)?'model/gltf-binary':file.type}`}
 function urlDe(u){if(!u.startsWith('db:'))return Promise.resolve(u);const m=mesa;return baixados[u]||(baixados[u]=(async()=>{const[,id,n,tipo]=u.split(':'),partes=[];for(let i=0;i<+n;i++)partes.push((await db.doc(`mesas/${m}/arq/${id}_${i}`).get()).data().b.toUint8Array());return URL.createObjectURL(new Blob(partes,{type:tipo}))})().catch(e=>{delete baixados[u];throw e}))}
 document.querySelectorAll('[data-alvo]').forEach(i=>i.onchange=async()=>{const a=i.files[0],t=$('#'+i.dataset.alvo);if(!a)return;try{const u=await enviarArq(a);t.value=t.tagName==='TEXTAREA'&&t.value?t.value+'\n'+u:u}catch(e){fail(e)}i.value=''});
 function perguntar(sim){const p=$('#ask');p.hidden=false;$('#ask-sim').onclick=()=>{p.hidden=true;sim()};$('#ask-nao').onclick=()=>p.hidden=true}
