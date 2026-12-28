@@ -1,0 +1,14 @@
+{
+  "name": "Iniciativa Multi-Sistema",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "icon": "/iniciativa-multi-sistema/icon.svg",
+  "action": {
+    "title": "Iniciativa",
+    "icon": "/iniciativa-multi-sistema/icon.svg",
+    "popover": "/iniciativa-multi-sistema/index.html",
+    "width": 400,
+    "height": 680
+  },
+  "background_url": "/iniciativa-multi-sistema/background.html"
+}
