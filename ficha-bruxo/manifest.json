@@ -1,0 +1,14 @@
+{
+ "name": "Ficha do Bruxo",
+ "version": "1.0.0",
+ "manifest_version": 1,
+ "description": "Ficha de jogador com dados 3D",
+ "action": {
+  "title": "Ficha do Bruxo",
+  "icon": "/ficha-bruxo/icon.svg",
+  "popover": "/ficha-bruxo/index.html",
+  "width": 720,
+  "height": 640
+ },
+ "background_url": "/ficha-bruxo/bg.html"
+}

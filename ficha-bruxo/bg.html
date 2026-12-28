@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import OBR from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm';
+OBR.onReady(()=>OBR.broadcast.onMessage('ficha-bruxo/rolagem',async e=>{if(!(await OBR.action.isOpen()))OBR.notification.show(e.data.nome+', '+e.data.m)}));
+</script>
