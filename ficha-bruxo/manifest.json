@@ -1,14 +1,16 @@
 {
- "name": "Ficha do Bruxo",
- "version": "1.0.0",
- "manifest_version": 1,
- "description": "Ficha de jogador com dados 3D",
- "action": {
-  "title": "Ficha do Bruxo",
-  "icon": "/ficha-bruxo/icon.svg",
-  "popover": "/ficha-bruxo/index.html",
-  "width": 720,
-  "height": 640
- },
- "background_url": "/ficha-bruxo/bg.html"
+  "name": "Ficha do Bruxo",
+  "version": "1.2.0",
+  "manifest_version": 1,
+  "description": "Ficha de jogador com dados 3D. Extensão feita por fã, criada por Iago Carodoso.",
+  "action": {
+    "title": "Ficha do Bruxo",
+    "icon": "/ficha-bruxo/icon.svg",
+    "popover": "/ficha-bruxo/index.html",
+    "width": 720,
+    "height": 640
+  },
+  "background_url": "/ficha-bruxo/bg.html",
+  "author": "Iago Carodoso",
+  "icon": "/ficha-bruxo/icon.svg"
 }
