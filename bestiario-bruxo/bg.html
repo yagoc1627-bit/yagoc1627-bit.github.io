@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import OBR from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm';
+OBR.onReady(()=>OBR.broadcast.onMessage('bruxo/fx',async e=>{const m=e.data,A=await OBR.viewport.transformPoint(m.a),Z=await OBR.viewport.transformPoint(m.z),u=Math.max(40,Math.min(260,m.u*await OBR.viewport.getScale())),pad=u*1.9;
+const x=Math.min(A.x,Z.x)-pad,y=Math.min(A.y,Z.y)-pad,w=Math.round(Math.abs(A.x-Z.x)+pad*2),h=Math.round(Math.abs(A.y-Z.y)+pad*2),id='bruxo/fx/'+Date.now();
+const d={fx:m.fx,dano:m.dano,u,w,h,a:{x:A.x-x,y:A.y-y},z:{x:Z.x-x,y:Z.y-y}};
+await OBR.popover.open({id,url:'/bestiario-bruxo/fx.html?d='+encodeURIComponent(JSON.stringify(d)),width:w,height:h,anchorReference:'POSITION',anchorPosition:{left:x+w/2,top:y+h/2},anchorOrigin:{horizontal:'CENTER',vertical:'CENTER'},transformOrigin:{horizontal:'CENTER',vertical:'CENTER'},hidePaper:true,disableClickAway:true,marginThreshold:0});
+setTimeout(()=>OBR.popover.close(id),1800)}));
+</script>
