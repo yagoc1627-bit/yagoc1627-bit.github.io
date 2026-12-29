@@ -1,0 +1,13 @@
+{
+  "name": "Ficha do Bruxo 1.3",
+  "version": "1.3.0",
+  "manifest_version": 1,
+  "icon": "/ficha-bruxo-v130/icon.svg",
+  "action": {
+    "title": "Ficha do Bruxo 1.3",
+    "icon": "/ficha-bruxo-v130/icon.svg",
+    "popover": "/ficha-bruxo-v130/index.html",
+    "width": 560,
+    "height": 640
+  }
+}
