@@ -7,8 +7,9 @@ h1{font-size:2rem;margin:6px 0}.l{display:flex;gap:6px;margin:6px 0;flex-wrap:wr
 #msg{position:fixed;left:6px;right:6px;bottom:6px;background:#2b2a2e;color:#fff;padding:10px;border:2px solid #b89a5e}[hidden]{display:none!important}h1 input{width:100%;background:none;border:0;border-bottom:3px double #6e1f1f;font-weight:700}.b{box-shadow:0 2px 5px #0004;border-color:#3a3533}.b h3{background:linear-gradient(#6e1f1f,#471313);color:#f6e7c4}
 .s{grid-template-columns:1fr 46px 30px}.s button{padding:2px}.s input{width:100%}button{background:linear-gradient(#3b3940,#232226);border-radius:4px}#pvb{height:12px;background:#222;border:1px solid #b89a5e;margin-bottom:8px}#pvb div{height:100%;background:#b3262a}
 </style>
-<div id="app"><div class="l"><select id="lista" aria-label="Monstro" style="flex:1"></select><button id="novo">Novo</button><button id="copiar">Duplicar</button><button id="apagar">Apagar</button></div><div id="ficha"></div>
+<p id="st" hidden style="background:#471313;color:#fff;padding:10px"></p><div id="app"><div class="l"><select id="lista" aria-label="Monstro" style="flex:1"></select><button id="novo">Novo</button><button id="copiar">Duplicar</button><button id="apagar">Apagar</button></div><div id="ficha"></div>
 <div class="l"><button id="ligar">Ligar token</button><button id="dano">Ferir</button><button id="curar">Curar</button><input id="q" type="number" placeholder="Qtd." aria-label="Quantidade" style="width:80px"></div>
 <h3>Backup</h3><textarea id="bk" aria-label="Backup"></textarea><div class="l"><button id="exp">Gerar</button><button id="imp">Restaurar</button></div></div>
 <div id="msg" hidden></div>
-<script src="part1.js"></script><script src="part2.js"></script></html>
+<script>addEventListener('error',e=>{const p=document.getElementById('st');p.hidden=false;p.textContent='Erro: '+e.message});</script>
+<script src="v120-part1.js"></script><script src="v120-part2.js"></script></html>
