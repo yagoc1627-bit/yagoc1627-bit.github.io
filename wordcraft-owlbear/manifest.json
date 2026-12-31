@@ -1,0 +1,26 @@
+{
+  "name": "WordCraft no Owlbear",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "author": "Yago Cardoso",
+  "description": "Abre o editor WordCraft dentro do Owlbear Rodeo.",
+  "homepage_url": "https://github.com/yagoc1627-bit/yagoc1627-bit.github.io/tree/main/wordcraft-owlbear",
+  "icon": "./icon.svg",
+  "permissions": [
+    {
+      "name": "clipboard-read",
+      "reason": "Permite colar texto no editor WordCraft."
+    },
+    {
+      "name": "clipboard-write",
+      "reason": "Permite copiar texto do editor WordCraft."
+    }
+  ],
+  "action": {
+    "title": "WordCraft",
+    "icon": "./icon.svg",
+    "popover": "./index.html",
+    "width": 1080,
+    "height": 760
+  }
+}
