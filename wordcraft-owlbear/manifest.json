@@ -1,9 +1,9 @@
 {
-  "name": "WordCraft no Owlbear",
+  "name": "WorldCraft VTT no Owlbear",
   "version": "1.0.0",
   "manifest_version": 1,
   "author": "Yago Cardoso",
-  "description": "Abre o editor WordCraft dentro do Owlbear Rodeo.",
+  "description": "Abre o VTT WorldCraft dentro do Owlbear Rodeo.",
   "homepage_url": "https://github.com/yagoc1627-bit/yagoc1627-bit.github.io/tree/main/wordcraft-owlbear",
   "icon": "./icon.svg",
   "permissions": [
@@ -17,7 +17,7 @@
     }
   ],
   "action": {
-    "title": "WordCraft",
+    "title": "WorldCraft VTT",
     "icon": "./icon.svg",
     "popover": "./index.html",
     "width": 1080,
