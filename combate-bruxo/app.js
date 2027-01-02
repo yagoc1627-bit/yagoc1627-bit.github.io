@@ -1,5 +1,6 @@
-import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
+import OBR,{buildCurve} from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 window.__combateOBR = OBR;
+window.__combateBuildCurve = buildCurve;
 for (const part of [1,2,3,4]) {
   await new Promise((resolve, reject) => {
     const script = document.createElement("script");
@@ -10,3 +11,4 @@ for (const part of [1,2,3,4]) {
   });
 }
 delete window.__combateOBR;
+delete window.__combateBuildCurve;
