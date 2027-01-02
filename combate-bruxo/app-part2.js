@@ -1,6 +1,3 @@
-"use strict";
-
-
 async function background(){
  let aim=null,prev,shown="",timer;const me=OBR.player.id,gm=await OBR.player.getRole()==="GM";
  const stop=async()=>{aim=null;await close("aim");if(prev)await OBR.tool.activateTool(prev);shown=null;await showHud(await OBR.player.getSelection())};
@@ -52,6 +49,7 @@ async function background(){
    msgs.unshift(f.nome)});
   if(msgs.length>1){const t=`${msgs[0]}: ${msgs.slice(1).join(", ")}`;OBR.notification.show(t);OBR.broadcast.sendMessage(NS+"/aviso",t)}});
  if(gm){let fila=Promise.resolve();const liga=l=>fila=fila.then(()=>sincroniza(l)).catch(console.error);OBR.scene.items.onChange(liga);liga(await OBR.scene.items.getItems())}
+ dadoDaVez(gm);
  let open=false;
  const dock=async m=>{const on=!!m[COMBAT];if(on===open)return;open=on;on?await pop("dock","dock",560,190,"top"):await close("dock")};
  OBR.scene.onMetadataChange(dock);
@@ -59,29 +57,3 @@ async function background(){
  OBR.scene.onReadyChange(ready);ready(await OBR.scene.isReady());
 }
 
-
-async function hud(){
- const[t]=await OBR.scene.items.getItems([data().id]),S=await sys(),f={...(S==="op"?OP:blank),...t.metadata[SHEET]},list=actions(f,S);
- const cats=[["⚔️ Ataques",a=>a.n[0]!=="*"&&a.dm],[S==="op"?"✨ Rituais":"✨ Sinais",a=>a.n[0]==="*"],["🎲 Perícias",a=>a.n[0]!=="*"&&!a.dm]].filter(c=>list.some(c[1]));
- let open=-1,mod=0,estilo=0,extra=false,mira=0;
- const draw=async()=>{const rows=open<0?[]:list.map((a,i)=>[a,i]).filter(([a])=>cats[open][1](a));
-  await OBR.popover.setHeight(NS+"hud",(S==="op"?84:132)+(rows.length?46+Math.min(rows.length,5)*46:0));
-  app.innerHTML=`<div class="hud">${S==="op"?`<div class="bar"><span>PV ${f.hp} · PE ${f.pe} · SAN ${f.san}</span></div>`:`<div class="bar"><span>PV ${f.hp} · STA ${f.sta}${ferido(f)?" · ferido":""}</span></div>${rows.length?`<div class="cats mod"><button data-s="1">${["Normal","Rápido x2","Forte"][estilo]}</button><button data-x="1" class="${extra?"on":""}">Ação extra</button><button data-g="1">Mira: ${MIRA[mira][0]}</button></div>`:""}`}<div class="list">${rows.map(([a,i])=>`<button data-i="${i}"><span>${esc(a.n.replace("*",""))}</span><b>${a.mun?`[${f.mun?.[a.n.replace("*","")]??a.mun}] `:""}${a.pe?a.pe+" PE · ":""}+${a.b}${a.dm?" · "+esc(a.dm):""}</b></button>`).join("")}</div>${rows.length?`<div class="cats mod"><button data-m="-1">−</button><button data-m="0">Mod. ${mod>0?"+":""}${mod}</button><button data-m="1">+</button></div>`:""}<div class="cats">${cats.map((c,i)=>`<button data-c="${i}" class="${i===open?"on":""}">${c[0]}</button>`).join("")}</div></div>`};
- app.onclick=async e=>{const el=e.target.closest("button");if(!el)return;
-  if(el.dataset.g){mira=(mira+1)%MIRA.length;return draw()}
-  if(el.dataset.s){estilo=(estilo+1)%3;return draw()}
-  if(el.dataset.x){extra=!extra;return draw()}
-  if(el.dataset.m){mod=+el.dataset.m?mod+ +el.dataset.m:0;return draw()}
-  if(el.dataset.c){open=open===+el.dataset.c?-1:+el.dataset.c;return draw()}
-  const a=list[el.dataset.i],n=a.n.replace("*","");
-  if(a.mun&&(f.mun?.[n]??a.mun)<=0){f.mun={...f.mun,[n]:a.mun};await OBR.scene.items.updateItems([t.id],l=>{l[0].metadata[SHEET].mun=f.mun});return OBR.notification.show(n+" recarregada")}
-  if(a.dm)return send({type:"mirar",from:t.id,nome:f.nome,...a,n,b:a.b+mod,estilo,extra,mira,ritual:S==="op"&&a.n[0]==="*"},false);
-  if(a.pe){if(f.pe<a.pe)return OBR.notification.show("PE insuficiente");f.pe-=a.pe;await OBR.scene.items.updateItems([t.id],l=>{l[0].metadata[SHEET].pe=f.pe});draw()}
-  const r=S==="op"?d20(f[a.atr]||0):d10(),txt=`${f.nome}, ${n}: ${a.b+mod+r} (dado: ${r})`;await OBR.notification.show(txt);await OBR.broadcast.sendMessage(NS+"/aviso",txt)};
- OBR.scene.items.onChange(l=>{const n=l.find(x=>x.id===t.id)?.metadata[SHEET];if(n){Object.assign(f,n);draw()}});
- draw();
-}
-
-
-function res(){const m=data(),hit=m.total>m.def;
- app.innerHTML=`<div class="res ${hit?"hit":""}"><div class="row"><b>${m.total}</b> ${hit?"⚔️":"🛡️"} <b>${m.def}</b></div><div>${esc(m.txt)}</div></div>`}
