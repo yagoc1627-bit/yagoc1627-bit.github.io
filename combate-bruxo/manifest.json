@@ -1,0 +1,1 @@
+{"name":"Combate RPG","version":"0.6.0","manifest_version":1,"description":"Iniciativa, menu de ações, alvo e reação","icon":"/combate-bruxo/icon.svg","background_url":"/combate-bruxo/index.html?v=bg","action":{"title":"Combate","icon":"/combate-bruxo/icon.svg","popover":"/combate-bruxo/index.html?v=panel","width":360,"height":560}}
