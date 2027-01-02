@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#1d1a16;color:#eadfc4;font:15px Georgia,serif}svg{display:block}button,input,select{font:inherit;background:#2e2922;color:inherit;border:1px solid #8a7650;border-radius:4px;padding:5px 9px}
+main{padding:8px}.c{display:flex;gap:10px;align-items:center;border:1px solid #4d4434;border-radius:8px;padding:8px;margin-top:8px;background:#262119}.c div{flex:1}.b{height:8px;background:#453d2f;border-radius:4px;margin:5px 0}.b i{display:block;height:100%;border-radius:4px}</style>
+<svg viewBox="0 0 400 130" width="100%"><rect width="400" height="130" fill="#252b3a"/><circle cx="320" cy="34" r="19" fill="#e9dfb8"/><path d="M0 100L70 40l45 45 55-65 70 70 50-40 110 60v20H0z" fill="#3d4256"/><path d="M0 115l60-30 80 20 90-28 80 32 90-15v36H0z" fill="#1d1a16"/><path d="M190 95V62h8v-8h6v8h8v-14h7v47z" fill="#12100d"/><text x="14" y="30" fill="#eadfc4" font-size="22">Reputação</text></svg>
+<main></main>
+<script type="module">
+import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
+const K="br.bruxo.reputacao",main=document.querySelector("main"),esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+// [nome, cor, emblema]
+const L=[["O Norte","#8c2f2f","M8 30l8-14 8 8 8-12 8 18z"],["Skellige","#2d6070","M8 28h32l-6 8H14zM24 8v20M24 10l12 14H24"],["Terras Ancestrais","#3f6b3a","M24 8c14 8 14 22 0 28C10 30 10 16 24 8zM24 14v28"],
+["Nilfgaard","#222222","M16 38V18h-3v-8h6v4h2v-4h6v4h2v-4h6v8h-3v20z"],["Além das Fronteiras","#8a6a2d","M24 6l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"],["Bruxos","#77777f","M12 10l24 26M36 10L12 36M10 30l8 8M38 30l-8 8"],
+["Magos","#5b3f8c","M24 8a14 14 0 100 28 14 14 0 000-28zM24 14l8 14H16z"],["Havekar","#6e4a2a","M10 20h28l-3 14H13zM16 20c0-14 16-14 16 0"],["Scoia’tael","#4d6b24","M12 38L36 10M27 10h9v9M12 30v8h8"],
+["Caçadores de Magos","#7a1f3d","M24 6c10 10 12 16 8 24s-14 8-16 0c-2-6 2-10 4-14 1 5 3 6 5 6 2-6 1-10-1-16z"],["A Lua Crescente","#2f3f73","M30 8a15 15 0 100 28 18 18 0 010-28z"],["Druidas","#2f5a4a","M24 38V22M24 24c-16 4-18-16-4-14 2-8 14-6 12 1 12 0 8 17-8 13"]];
+const QUEM=["Ninguém","Testemunhas","Pequenos círculos","Conhecidos e colegas","Fama local","Fama na cidade","Fama regional","Fama em várias regiões","Fama no reino","Fama em vários reinos","Lenda"];
+OBR.onReady(async()=>{const gm=await OBR.player.getRole()==="GM";let data={},quem="";
+const draw=()=>{const nomes=Object.keys(data);if(!nomes.includes(quem))quem=nomes[0]||"";
+ main.innerHTML=`<select id="q">${nomes.map(n=>`<option ${n===quem?"selected":""}>${esc(n)}</option>`).join("")}</select> ${gm?'<input id="n" placeholder="Novo personagem" size="12"> <button id="add">Criar</button>':""}`+(quem?L.map(([n,cor,p],i)=>{const v=data[quem][i]||0;return `<div class="c"><svg width="52" height="58" viewBox="0 0 48 52"><path d="M3 3h42v26c0 11-10 18-21 21C13 47 3 40 3 29z" fill="${cor}" stroke="#c9ae6a" stroke-width="2"/><path d="${p}" transform="translate(0 1)" fill="none" stroke="#f3e7c6" stroke-width="2.5" stroke-linejoin="round"/></svg><div><b>${n}</b> ${v}/10<div class="b"><i style="width:${v*10}%;background:${cor}"></i></div><small>${QUEM[v]}</small><br>${gm?`<button data-i="${i}" data-d="-1">−</button> <button data-i="${i}" data-d="1">+</button> `:""}<button data-t="${i}">Já ouviu falar?</button></div></div>`}).join(""):"<p>Nenhum personagem ainda.</p>")};
+const save=()=>OBR.room.setMetadata({[K]:data});
+main.onchange=e=>{if(e.target.id==="q"){quem=e.target.value;draw()}};
+main.onclick=e=>{const t=e.target,d=t.dataset;
+ if(t.id==="add"){const n=main.querySelector("#n").value.trim();if(n){data={...data,[n]:data[n]||[]};quem=n;save();draw()}}
+ if(d.d){const a=[...data[quem]];a[d.i]=Math.max(0,Math.min(10,(a[d.i]||0)+ +d.d));data={...data,[quem]:a};save();draw()}
+ if(d.t){const r=1+Math.floor(Math.random()*10),v=data[quem][d.t]||0;OBR.notification.show(`${L[d.t][0]}: ${r} no d10. ${r<=v?"Já ouviu falar de "+quem:"Não conhece "+quem}.`)}};
+data=(await OBR.room.getMetadata())[K]||{};draw();OBR.room.onMetadataChange(m=>{data=m[K]||{};draw()})});
+</script>
