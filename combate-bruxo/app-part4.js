@@ -1,6 +1,3 @@
-"use strict";
-
-
 async function panel(){
  if(await OBR.player.getRole()!=="GM"){app.textContent="Selecione seu token para abrir o menu de ações.";return}
  const S=await sys(),op=S==="op",base=op?OP:blank,key=NS+(op?"/op":""),
@@ -34,15 +31,26 @@ async function panel(){
  document.body.insertAdjacentHTML("beforeend",'<div id="log"></div>');historico();
  document.getElementById("log").onclick=async e=>{if(e.target.id!=="undo")return;const[x,...r]=(await OBR.scene.getMetadata())[LOG]||[];if(!x)return;
   if(x.antes)await OBR.scene.items.updateItems([x.to],l=>{l[0].metadata[SHEET]=x.antes});await OBR.scene.setMetadata({[LOG]:r});OBR.notification.show("Ataque desfeito");draw()};
+ document.body.insertAdjacentHTML("beforeend",'<div id="lista"></div>');const div=document.getElementById("lista");
+ const lista=async()=>{const c=(await OBR.scene.getMetadata())[COMBAT],l=(await OBR.scene.items.getItems()).filter(t=>(t.metadata["ficha-bruxo/v"]||t.metadata[SHEET])&&!c?.order.some(o=>o.id===t.id));
+  div.innerHTML=l.length?"<h3>Das fichas e do bestiário</h3>"+l.map(t=>`<div class="row"><button data-add="${t.id}">+ Iniciativa</button> ${esc(t.metadata[SHEET]?.nome||t.name)}</div>`).join(""):""};
+ div.onclick=async e=>{const id=e.target.dataset.add;if(!id)return;const[t]=await OBR.scene.items.getItems([id]);if(!t.metadata[SHEET])return OBR.notification.show("Aguarde a ficha sincronizar");
+  const c=(await OBR.scene.getMetadata())[COMBAT]||{order:[],turn:0,round:1},atual=c.order[c.turn]?.id,order=[...c.order,{id,ini:rolaIni(t.metadata[SHEET])}].sort((a,b)=>b.ini-a.ini);
+  await OBR.scene.setMetadata({[COMBAT]:{...c,order,turn:Math.max(0,order.findIndex(o=>o.id===atual))}})};
+ OBR.scene.onMetadataChange(lista);OBR.scene.items.onChange(lista);lista();
+ // monstros salvos no Bestiário do Mestre (mesmo endereço do site)
+ if(!op){let M=[];try{M=JSON.parse(localStorage.getItem("bestiario")||"[]")}catch{}
+  document.body.insertAdjacentHTML("beforeend",'<div id="mon"></div>');const box=document.getElementById("mon");
+  box.innerHTML="<h3>Bestiário do Mestre</h3>"+(M.length?"<p>Selecione um ou mais tokens no mapa e toque no monstro.</p>"+M.map((m,i)=>`<div class="row"><button data-m="${i}">+ ${esc(m.nome)}</button> PV ${esc(m.pv)}</div>`).join(""):"<p>Nenhum monstro encontrado. Abra o Bestiário neste aparelho, no mesmo endereço de site.</p>");
+  box.onclick=async e=>{const el=e.target.closest("[data-m]");if(!el)return;const m=M[el.dataset.m],ids=(await OBR.player.getSelection())||[];
+   if(!ids.length)return OBR.notification.show("Selecione o token do monstro no mapa");
+   const sp=k=>+(m.spl?.[k]??m.sp)||0,def=+m.def||0;
+   const f={...blank,nome:m.nome,hp:+m.pv,max:+m.max||+m.pv,ref:+(m.REF??m.ref)||5,cab:sp("cabeca"),tor:sp("torso"),bd:sp("bd"),be:sp("be"),perd:sp("pd"),pere:sp("pe"),esquiva:def,bloqueio:def,aparar:def,mover:def,monstro:true,sys:"witcher",
+    acoes:(m.armas||[]).map(a=>`${String(a.n).replace(/[;\n]/g," ")};${+a.b||0};${a.dano}`).join("\n")};
+   await OBR.scene.items.updateItems(ids,l=>{for(const t of l)t.metadata[SHEET]={...f}});
+   const c=(await OBR.scene.getMetadata())[COMBAT]||{order:[],turn:0,round:1},atual=c.order[c.turn]?.id;
+   const order=[...c.order,...ids.filter(id=>!c.order.some(o=>o.id===id)).map(id=>({id,ini:rolaIni(f)}))].sort((a,b)=>b.ini-a.ini);
+   await OBR.scene.setMetadata({[COMBAT]:{...c,order,turn:Math.max(0,order.findIndex(o=>o.id===atual))}});draw()}}
  let last;OBR.player.onChange(p=>{const k=(p.selection||[]).join();if(k!==last){last=k;draw()}});draw();
 }
 
-
-OBR.onReady(()=>{
- document.body.className=V;
- OBR.scene.isReady().then(async r=>{if(r&&await sys()==="op")document.body.classList.add("op")});
- if(V==="bg"){OBR.broadcast.onMessage(NS+"/aviso",e=>OBR.notification.show(e.data));
-  const go=async()=>{if(await OBR.scene.isReady())background();else{const un=OBR.scene.onReadyChange(r=>{if(r){un();background()}})}};go()}
- else if(V==="aim"){app.innerHTML='<div class="row">Escolha seu alvo <button>Concluir / cancelar</button></div>';app.onclick=e=>{if(e.target.tagName==="BUTTON")send({type:"cancelar"},false)}}
- else({panel,hud,react,dock,res})[V]();
-});
