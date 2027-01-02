@@ -1,7 +1,7 @@
 import OBR,{buildCurve} from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 window.__combateOBR = OBR;
 window.__combateBuildCurve = buildCurve;
-for (const part of [1,2,3,4]) {
+for (const part of [1,2,3,4,5]) {
   await new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = new URL(`app-part${part}.js`, import.meta.url).href;
