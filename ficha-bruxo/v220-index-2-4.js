@@ -1,0 +1,4 @@
+function acoesCombate(){const{c}=calc(),limpa=x=>String(x||'').replace(/[;\n]/g,' '),bonus=sk=>sk?c[sk[0]]+(+s.sk[sk[2]]||0)+mods(sk[1]).t:0,acha=r=>bonus(SK.find(x=>r.test(x[1])));
+const armas=(s.wp||[]).filter(o=>o.n),atual=s.wp?.[s.arma||0],apara=bonus(SK.find(x=>x[2]===atual?.sk));
+const linhas=[...armas.map(o=>`${limpa(o.n)};${bonus(SK.find(x=>x[2]===o.sk))};${limpa(o.dano)};;;;;${o.fx?encodeURIComponent(JSON.stringify(o.fx)):''};ficha-bruxo`),...(s.mg||[]).filter(o=>o.n).map(o=>`*${limpa(o.n)};${acha(/Lançar Feit/i)};${limpa(o.dano)};${+o.sta||0};;;;${o.fx?encodeURIComponent(JSON.stringify(o.fx)):''};ficha-bruxo`)];
+return{nome:document.getElementById('nome').value||'Bruxo',acoes:linhas.join('\n'),ref:c.REF,esquiva:acha(/Esquiv/i),mover:acha(/Atletismo/i),bloqueio:apara,aparar:apara,atord:Math.min(10,Math.floor((s.a.BODY+s.a.WILL)/2)),conf:+atual?.conf||0}}
